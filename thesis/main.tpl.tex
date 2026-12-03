@@ -94,25 +94,26 @@
 }
 \makeatother
 
-% == Continuous figure/table numbering (sample: Table 1..6, Fig. 1..10) ==
+% == Continuous figure/table numbering (sample: Table 1..6, Figure 1..10) ==
 \counterwithout{figure}{chapter}
 \counterwithout{table}{chapter}
 
-% == Captions: figures below as "Fig. N." (italic label), tables above as "TABLE N." ==
+% == Captions (Cal State LA sample pages): figures below as "Figure N." (italic label) with a
+%      sentence-case caption; tables above as "Table N" on its own line, then a title-case title. ==
 \captionsetup{font={small,singlespacing},labelsep=period,justification=raggedright,singlelinecheck=true}
-\captionsetup[figure]{name={Fig.},labelfont=it}
-\captionsetup[table]{name={Table},labelfont=sc,textfont=sc}
+\captionsetup[figure]{name={Figure},labelfont=it}
+\renewcommand{\figurename}{Figure}
 \renewcommand{\tablename}{Table}
-\DeclareCaptionLabelFormat{tableup}{\MakeUppercase{#1}~#2}
-\captionsetup[table]{labelformat=tableup,labelfont=up,textfont=sc,justification=centering}
+\DeclareCaptionFormat{tabletitle}{\noindent#1\par\noindent#3\par}
+\captionsetup[table]{name={Table},labelfont=up,textfont=up,format=tabletitle,labelsep=none,justification=raggedright}
 \setlength{\abovecaptionskip}{4pt}
 \setlength{\belowcaptionskip}{4pt}
 \setlength{\intextsep}{12pt plus 2pt minus 2pt}
 
-% == Headings (sample "Heading 1"): CHAPTER N / Title centered bold at top of a new page;
+% == Headings (sample "Heading 1"): CHAPTER N / Title centered, not bold (sample: "No bold or underline"), at top of a new page;
 %      level-2 headings flush left bold, unnumbered. ==
 \setcounter{secnumdepth}{0}  % number chapters only
-\titleformat{\chapter}[display]{\normalfont\normalsize\bfseries\centering}{\MakeUppercase{\chaptertitlename}~\thechapter}{0pt}{}
+\titleformat{\chapter}[display]{\normalfont\normalsize\centering}{\MakeUppercase{\chaptertitlename}~\thechapter}{0pt}{}
 \titlespacing*{\chapter}{0pt}{-\baselineskip}{0pt}
 \titleformat{name=\chapter,numberless}[block]{\normalfont\normalsize\centering}{}{0pt}{}
 \titlespacing*{name=\chapter,numberless}{0pt}{-\baselineskip}{0pt}
@@ -170,8 +171,8 @@
 % level-2 headings: 0.75 in, the sample's second tab
 \setlength{\cftsecindent}{0.75in}
 \setlength{\cftsecnumwidth}{0pt}
-% Lists: "1." at 0.25 in, "TABLE N." / "Fig. N." at 0.5 in, wrapped lines at 0.75 in.
-% Table entries are the full caption in capitals, as the sample prints them.
+% Lists: "1." at 0.25 in, title at 0.5 in, wrapped lines at 0.75 in (sample: "1. Title of Table").
+% Entries are the short title: title case for tables, sentence case for figures.
 % No extra skip between entries: the body double spacing is the line pitch.
 \setlength{\cftbeforefigskip}{0pt}
 \setlength{\cftbeforetabskip}{0pt}
@@ -188,12 +189,7 @@
     \hyphenpenalty 10000
     \def\numberline##1##2{%
       \hb@xt@ 0.25in{##1.\hfil}%
-      #3\ ##1.\ %
-      \ifx\thesis@uppercaps\relax
-        \MakeUppercase{##2}%
-      \else
-        ##2%
-      \fi
+      ##2%
     }%
     \noindent\hspace*{-0.5in}%
     #1%
@@ -203,12 +199,12 @@
 }
 \renewcommand{\l@table}[2]{%
   \ifnum\c@lotdepth>\z@
-    {\let\thesis@uppercaps\relax\thesis@listline{#1}{#2}{TABLE}}%
+    {\thesis@listline{#1}{#2}{}}%
   \fi
 }
 \renewcommand{\l@figure}[2]{%
   \ifnum\c@lofdepth>\z@
-    {\def\thesis@uppercaps{0}\thesis@listline{#1}{#2}{Fig.}}%
+    {\thesis@listline{#1}{#2}{}}%
   \fi
 }
 \makeatother
@@ -396,9 +392,9 @@ The rest of this thesis is organized as follows. Chapters~\ref{sec:related} and~
 \clearpage
 \phantomsection
 \tocline{References}
-\renewcommand{\bibname}{\textbf{REFERENCES}}
+\renewcommand{\bibname}{REFERENCES}
 \begingroup
-\titleformat{name=\chapter,numberless}[block]{\normalfont\normalsize\bfseries\centering}{}{0pt}{}
+\titleformat{name=\chapter,numberless}[block]{\normalfont\normalsize\centering}{}{0pt}{}
 \bibliographystyle{unsrtnat}
 \bibliography{../paper/references}
 \endgroup

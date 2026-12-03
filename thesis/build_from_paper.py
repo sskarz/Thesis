@@ -200,7 +200,7 @@ JSON text scores 61/200 against 54/200 on the native API, a lead of 3.5 percenta
 
 SHORTER = r"""\section{The Best Setup: A Compact Tool List}
 
-The best setup is the full stack with the tool list written more compactly. It scored 88 of 200 (44.0\%) in its better run and 84 of 200 (42.0\%) in the other. This is a repeat on the same 200 tasks, not a test on new tasks. The full stack still sends every tool. The list is long because tools that share a group also share a description, and that description was repeated on every tool, with each schema indented. We state each group's shared description once and print the schemas without indentation (Fig.~\ref{fig:compact}). It does not remove or retrieve tools. Nothing else changes. The model, the four pieces of the full stack, and the tasks stay the same. Like the state summary and the card, this is harness-side control delivered through the context.
+The best setup is the full stack with the tool list written more compactly. It scored 88 of 200 (44.0\%) in its better run and 84 of 200 (42.0\%) in the other. This is a repeat on the same 200 tasks, not a test on new tasks. The full stack still sends every tool. The list is long because tools that share a group also share a description, and that description was repeated on every tool, with each schema indented. We state each group's shared description once and print the schemas without indentation (Figure~\ref{fig:compact}). It does not remove or retrieve tools. Nothing else changes. The model, the four pieces of the full stack, and the tasks stay the same. Like the state summary and the card, this is harness-side control delivered through the context.
 
 \begin{figure}[H]
 \centering
@@ -340,7 +340,7 @@ CONCLUSION = (
 
 REPRO = r"""\section{Reproducibility}
 
-Hardware: MacBook Pro, Apple M4~Pro, 48~GB, with Metal acceleration (Apple's GPU interface). Temperature is 0 except for voting (0.7, $N{=}5$, one seed). The native API baseline used eight server slots and the other runs used four. Earlier runs used llama.cpp build 8111; the full-stack and compact-list runs used a later build, with the server flags \texttt{llama-server -{}-jinja -fa on -ngl 99 -c 65536 -{}-temp 0.0 -np 4 -cb -ub 1024}. BFCL v4 is read through the \texttt{bfcl-eval} package (the exact version per run was not logged). Fig. 2 and 5 are regenerated from these counts by \texttt{paper/figures/src/make\_refocus\_figs.py}, and Fig. 4 uses the same counts.
+Hardware: MacBook Pro, Apple M4~Pro, 48~GB, with Metal acceleration (Apple's GPU interface). Temperature is 0 except for voting (0.7, $N{=}5$, one seed). The native API baseline used eight server slots and the other runs used four. Earlier runs used llama.cpp build 8111; the full-stack and compact-list runs used a later build, with the server flags \texttt{llama-server -{}-jinja -fa on -ngl 99 -c 65536 -{}-temp 0.0 -np 4 -cb -ub 1024}. BFCL v4 is read through the \texttt{bfcl-eval} package (the exact version per run was not logged). Figures 2 and 5 are regenerated from these counts by \texttt{paper/figures/src/make\_refocus\_figs.py}, and Figure 4 uses the same counts.
 """
 
 TRIM = r"""\section{Shorter Tool List Checks}
@@ -400,10 +400,57 @@ def raw(a, b, level="section", titles=None):
 
 
 def abbreviate_figure_refs(text):
-    """Body cross-references use the sample's 'Fig. N', including a bare figure number."""
-    text = text.replace("Figure~\\ref", "Fig.~\\ref")
-    text = text.replace("Figures 2 and 5", "Fig. 2 and 5")
-    text = text.replace("Figure 4 uses", "Fig. 4 uses")
+    """Body cross-references spell out 'Figure N' (Cal State LA sample pages)."""
+    text = text.replace("Fig.~\\ref", "Figure~\\ref")
+    return text
+
+
+# Tables: the sample prints "Table N" on its own line, then the title in title case.
+# Title-case the caption's title clause in place, and give the list of tables the
+# short title. Figures keep their sentence-case captions; the list of figures
+# gets the caption's first sentence.
+TABLE_TITLES = {
+    "Compact tool list against the original list (": (
+        "Compact Tool List Against the Original List (",
+        "Compact Tool List Against the Original List",
+    ),
+    "Exact two-sided McNemar tests on per-task results (": (
+        "Exact Two-Sided McNemar Tests on Per-Task Results (",
+        "Exact Two-Sided McNemar Tests on Per-Task Results",
+    ),
+    "Primary error per failed task (": (
+        "Primary Error per Failed Task (",
+        "Primary Error per Failed Task",
+    ),
+    "Exploratory McNemar tests, outside the eight-test correction family (": (
+        "Exploratory McNemar Tests, Outside the Eight-Test Correction Family (",
+        "Exploratory McNemar Tests Outside the Eight-Test Correction Family",
+    ),
+    "Every scored condition (": (
+        "Every Scored Condition (",
+        "Every Scored Condition",
+    ),
+}
+FIGURE_TITLES = {
+    "The multi-turn tool-calling loop studied in this thesis.": "The multi-turn tool-calling loop studied in this thesis",
+    "Why tasks fail.": "Why tasks fail",
+    "File-system tools from the multi-turn tasks, printed both ways.": "File-system tools from the multi-turn tasks, printed both ways",
+    "Multi-turn accuracy on 200 BFCL v4 tasks, Gemma-4-E2B-it.": "Multi-turn accuracy on 200 BFCL v4 tasks, Gemma-4-E2B-it",
+    "20-task gate (": "20-task gate",
+}
+
+
+def title_captions(text):
+    for old, (titled, short) in TABLE_TITLES.items():
+        needle = "\\caption{" + old
+        if text.count(needle) != 1:
+            raise SystemExit("table caption not found once: " + old)
+        text = text.replace(needle, "\\caption[" + short + "]{" + titled)
+    for old, short in FIGURE_TITLES.items():
+        needle = "\\caption{" + old
+        if text.count(needle) != 1:
+            raise SystemExit("figure caption not found once: " + old)
+        text = text.replace(needle, "\\caption[" + short + "]{" + old)
     return text
 
 
@@ -958,10 +1005,10 @@ def check_output(tex):
         raise SystemExit("sign test not named next to p=0.033")
     if "McNemar $p=0.033$" not in tex:
         raise SystemExit("McNemar not named next to p=0.033")
-    if "Figure~\\ref" in tex or "Figures " in tex or re.search(r"\bFigure \d", tex):
-        raise SystemExit("figure cross-reference still says Figure")
-    if r"\caption[" in tex:
-        raise SystemExit("short captions would replace the full list entries")
+    if "Fig.~\\ref" in tex or re.search(r"\bFig\. \d", tex):
+        raise SystemExit("figure cross-reference still abbreviated as Fig.")
+    if tex.count(r"\caption[") != len(TABLE_TITLES) + len(FIGURE_TITLES):
+        raise SystemExit("every table and figure needs a list-of title")
 
 
 def main():
@@ -997,6 +1044,7 @@ def main():
         tpl = tpl.replace("%%" + k + "%%", v)
     tpl = abbreviate_figure_refs(tpl)
     tpl = rename_shorter_list(tpl)
+    tpl = title_captions(tpl)
     if "%%" in re.sub(r"%%%+", "", tpl):
         raise SystemExit("unfilled slot")
     check_output(tpl)
