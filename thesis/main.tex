@@ -94,25 +94,26 @@
 }
 \makeatother
 
-% == Continuous figure/table numbering (sample: Table 1..6, Fig. 1..10) ==
+% == Continuous figure/table numbering (sample: Table 1..6, Figure 1..10) ==
 \counterwithout{figure}{chapter}
 \counterwithout{table}{chapter}
 
-% == Captions: figures below as "Fig. N." (italic label), tables above as "TABLE N." ==
+% == Captions (Cal State LA sample pages): figures below as "Figure N." (italic label) with a
+%      sentence-case caption; tables above as "Table N" on its own line, then a title-case title. ==
 \captionsetup{font={small,singlespacing},labelsep=period,justification=raggedright,singlelinecheck=true}
-\captionsetup[figure]{name={Fig.},labelfont=it}
-\captionsetup[table]{name={Table},labelfont=sc,textfont=sc}
+\captionsetup[figure]{name={Figure},labelfont=it}
+\renewcommand{\figurename}{Figure}
 \renewcommand{\tablename}{Table}
-\DeclareCaptionLabelFormat{tableup}{\MakeUppercase{#1}~#2}
-\captionsetup[table]{labelformat=tableup,labelfont=up,textfont=sc,justification=centering}
+\DeclareCaptionFormat{tabletitle}{\noindent#1\par\noindent#3\par}
+\captionsetup[table]{name={Table},labelfont=up,textfont=up,format=tabletitle,labelsep=none,justification=raggedright}
 \setlength{\abovecaptionskip}{4pt}
 \setlength{\belowcaptionskip}{4pt}
 \setlength{\intextsep}{12pt plus 2pt minus 2pt}
 
-% == Headings (sample "Heading 1"): CHAPTER N / Title centered bold at top of a new page;
+% == Headings (sample "Heading 1"): CHAPTER N / Title centered, not bold (sample: "No bold or underline"), at top of a new page;
 %      level-2 headings flush left bold, unnumbered. ==
 \setcounter{secnumdepth}{0}  % number chapters only
-\titleformat{\chapter}[display]{\normalfont\normalsize\bfseries\centering}{\MakeUppercase{\chaptertitlename}~\thechapter}{0pt}{}
+\titleformat{\chapter}[display]{\normalfont\normalsize\centering}{\MakeUppercase{\chaptertitlename}~\thechapter}{0pt}{}
 \titlespacing*{\chapter}{0pt}{-\baselineskip}{0pt}
 \titleformat{name=\chapter,numberless}[block]{\normalfont\normalsize\centering}{}{0pt}{}
 \titlespacing*{name=\chapter,numberless}{0pt}{-\baselineskip}{0pt}
@@ -170,8 +171,8 @@
 % level-2 headings: 0.75 in, the sample's second tab
 \setlength{\cftsecindent}{0.75in}
 \setlength{\cftsecnumwidth}{0pt}
-% Lists: "1." at 0.25 in, "TABLE N." / "Fig. N." at 0.5 in, wrapped lines at 0.75 in.
-% Table entries are the full caption in capitals, as the sample prints them.
+% Lists: "1." at 0.25 in, title at 0.5 in, wrapped lines at 0.75 in (sample: "1. Title of Table").
+% Entries are the short title: title case for tables, sentence case for figures.
 % No extra skip between entries: the body double spacing is the line pitch.
 \setlength{\cftbeforefigskip}{0pt}
 \setlength{\cftbeforetabskip}{0pt}
@@ -188,12 +189,7 @@
     \hyphenpenalty 10000
     \def\numberline##1##2{%
       \hb@xt@ 0.25in{##1.\hfil}%
-      #3\ ##1.\ %
-      \ifx\thesis@uppercaps\relax
-        \MakeUppercase{##2}%
-      \else
-        ##2%
-      \fi
+      ##2%
     }%
     \noindent\hspace*{-0.5in}%
     #1%
@@ -203,12 +199,12 @@
 }
 \renewcommand{\l@table}[2]{%
   \ifnum\c@lotdepth>\z@
-    {\let\thesis@uppercaps\relax\thesis@listline{#1}{#2}{TABLE}}%
+    {\thesis@listline{#1}{#2}{}}%
   \fi
 }
 \renewcommand{\l@figure}[2]{%
   \ifnum\c@lofdepth>\z@
-    {\def\thesis@uppercaps{0}\thesis@listline{#1}{#2}{Fig.}}%
+    {\thesis@listline{#1}{#2}{}}%
   \fi
 }
 \makeatother
@@ -386,7 +382,7 @@ GLOSSARY
 \chapter{Introduction}
 \label{sec:intro}
 
-To check a calendar or lock a car, a language model emits a \emph{tool call}: a function name plus arguments. A surrounding program, the \emph{harness}, runs the call against a \emph{backend} (here a simulated vehicle or filesystem) and feeds the result back to the model (Fig.~\ref{fig:vignette}). Real tasks chain several dependent calls, which we call \emph{multi-turn} tool calling: look up a value, use it, check the outcome, and know when to stop.
+To check a calendar or lock a car, a language model emits a \emph{tool call}: a function name plus arguments. A surrounding program, the \emph{harness}, runs the call against a \emph{backend} (here a simulated vehicle or filesystem) and feeds the result back to the model (Figure~\ref{fig:vignette}). Real tasks chain several dependent calls, which we call \emph{multi-turn} tool calling: look up a value, use it, check the outcome, and know when to stop.
 
 \begin{figure}[H]
 \centering
@@ -401,7 +397,7 @@ To check a calendar or lock a car, a language model emits a \emph{tool call}: a 
 \node[box, below=0.16cm of s2] (chk) {\textbf{Checker} compares the vehicle's \emph{final state} with a reference. Typical failure: every call was valid JSON, but the model never pressed the brake and retried, so the engine is off and the final state is wrong.};
 \draw[arr] (user) -- (s1); \draw[arr] (s1) -- (s2); \draw[arr] (s2) -- (chk);
 \end{tikzpicture}
-\caption{The multi-turn tool-calling loop studied in this thesis. Grading uses the final state of the simulated backend; whether the calls parse is not enough. Illustrative, not a scored task.}
+\caption[The multi-turn tool-calling loop studied in this thesis]{The multi-turn tool-calling loop studied in this thesis. Grading uses the final state of the simulated backend; whether the calls parse is not enough. Illustrative, not a scored task.}
 \label{fig:vignette}
 \end{figure}
 
@@ -508,14 +504,14 @@ On three single-call BFCL categories (840 cases), Gemma-4-E2B-it through the nat
 
 \section{Most Failures Are About the World}
 
-An \emph{under-call} is a task where a required tool never ran. The loop in Fig.~\ref{fig:vignette} is one. The model locks the doors and then tries to start the engine. Both of those calls are valid. The backend says the brake pedal has to be pressed first. The model never presses the brake, so that required call never ran, the engine stays off, and the check fails. A \emph{state mismatch} is the other kind: the tools did run, and the backend's final state still differs from the reference.
+An \emph{under-call} is a task where a required tool never ran. The loop in Figure~\ref{fig:vignette} is one. The model locks the doors and then tries to start the engine. Both of those calls are valid. The backend says the brake pedal has to be pressed first. The model never presses the brake, so that required call never ran, the engine stays off, and the check fails. A \emph{state mismatch} is the other kind: the tools did run, and the backend's final state still differs from the reference.
 
-Fig.~\ref{fig:fail} breaks down the failed tasks (full counts in Table~\ref{tab:failfull}). For every JSON-text condition, state mismatch is the largest bucket (53--109 tasks). With plain JSON text it is followed by empty turns (41) and under-calls (38); the native API has more empty turns (59) and far fewer under-calls (19). Harness control mainly removes empty turns: the full stack has 20, against 41 for JSON text, while its state mismatches are 68 (60 for JSON text). Because parse failures can only appear as empty turns, most of what remains is not a formatting problem.
+Figure~\ref{fig:fail} breaks down the failed tasks (full counts in Table~\ref{tab:failfull}). For every JSON-text condition, state mismatch is the largest bucket (53--109 tasks). With plain JSON text it is followed by empty turns (41) and under-calls (38); the native API has more empty turns (59) and far fewer under-calls (19). Harness control mainly removes empty turns: the full stack has 20, against 41 for JSON text, while its state mismatches are 68 (60 for JSON text). Because parse failures can only appear as empty turns, most of what remains is not a formatting problem.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{failure_anatomy.pdf}
-\caption{Why tasks fail. Each bar is one condition on the same 200 tasks (* marks the first full-stack run; Constr.\ decod.\ = constrained decoding; Name autom.\ = tool-name automaton; Best SFT = best fine-tune; conditions as in Chapter~\ref{sec:setup}); its height is the number of failed tasks, split by primary error label (Chapter~\ref{sec:setup}). Harness control mostly removes empty turns (grey); wrong final states (blue) remain. Forced-valid output and the best fine-tune shift failures into under-calls (orange) and state mismatches. The compact tool list is omitted.}
+\caption[Why tasks fail]{Why tasks fail. Each bar is one condition on the same 200 tasks (* marks the first full-stack run; Constr.\ decod.\ = constrained decoding; Name autom.\ = tool-name automaton; Best SFT = best fine-tune; conditions as in Chapter~\ref{sec:setup}); its height is the number of failed tasks, split by primary error label (Chapter~\ref{sec:setup}). Harness control mostly removes empty turns (grey); wrong final states (blue) remain. Forced-valid output and the best fine-tune shift failures into under-calls (orange) and state mismatches. The compact tool list is omitted.}
 \label{fig:fail}
 \end{figure}
 
@@ -547,7 +543,7 @@ Combining all four greedy changes scores 77/200 (38.5\%, interval 32.0--45.4\%).
 
 \section{The Best Setup: A Compact Tool List}
 
-The best setup is the full stack with the tool list written more compactly. It scored 88 of 200 (44.0\%) in its better run and 84 of 200 (42.0\%) in the other. This is a repeat on the same 200 tasks, not a test on new tasks. The full stack still sends every tool. The list is long because tools that share a group also share a description, and that description was repeated on every tool, with each schema indented. We state each group's shared description once and print the schemas without indentation (Fig.~\ref{fig:compact}). It does not remove or retrieve tools. Nothing else changes. The model, the four pieces of the full stack, and the tasks stay the same. Like the state summary and the card, this is harness-side control delivered through the context.
+The best setup is the full stack with the tool list written more compactly. It scored 88 of 200 (44.0\%) in its better run and 84 of 200 (42.0\%) in the other. This is a repeat on the same 200 tasks, not a test on new tasks. The full stack still sends every tool. The list is long because tools that share a group also share a description, and that description was repeated on every tool, with each schema indented. We state each group's shared description once and print the schemas without indentation (Figure~\ref{fig:compact}). It does not remove or retrieve tools. Nothing else changes. The model, the four pieces of the full stack, and the tasks stay the same. Like the state summary and the card, this is harness-side control delivered through the context.
 
 \begin{figure}[H]
 \centering
@@ -596,7 +592,7 @@ This tool belongs to the Gorilla file system. It is a simple file system that al
 [{"name": "cat", "description": "Display the contents of a file of any extension from currrent directory.", "parameters": {"type": "object", "properties": {"file_name": {"type": "string", "description": "The name of the file from current directory to display. No path is allowed. "}}, "required": ["file_name"]}}, {"name": "cd", "description": "Change the current working directory to the specified folder.", "parameters": {"type": "object", "properties": {"folder": {"type": "string", "description": "The folder of the directory to change to. You can only change one folder level at a time. "}}, "required": ["folder"]}}]
 ...
 \end{lstlisting}
-\caption{File-system tools from the multi-turn tasks, printed both ways. Both panels contain the same tools. The original list repeats the group's shared description on each tool and indents each schema. The compact list states that description once and prints the schemas without indentation. The excerpt is the first two tools of the group; an ellipsis marks the rest. The labels are the measured median lengths of the full opening prompt, 4{,}923.5 and 2{,}888 tokens, a 41\% cut.}
+\caption[File-system tools from the multi-turn tasks, printed both ways]{File-system tools from the multi-turn tasks, printed both ways. Both panels contain the same tools. The original list repeats the group's shared description on each tool and indents each schema. The compact list states that description once and prints the schemas without indentation. The excerpt is the first two tools of the group; an ellipsis marks the rest. The labels are the measured median lengths of the full opening prompt, 4{,}923.5 and 2{,}888 tokens, a 41\% cut.}
 \label{fig:compact}
 \end{figure}
 
@@ -611,7 +607,7 @@ The test we rely on counts each task once across both pairs. The compact list do
 \begin{table}[H]
 \centering
 \footnotesize
-\caption{Compact tool list against the original list (same model, tasks, and other harness parts). Pair 1 compares the compact list with a fresh run of the original list. Pair 2 runs the compact list first. ``Compact only'' counts tasks the compact list solves and the original list misses. $p$ is an exact two-sided McNemar test, judged at the 0.05 level, outside Table~\ref{tab:mcnemar}. The sign test that counts each task once is in the text.}
+\caption[Compact Tool List Against the Original List]{Compact Tool List Against the Original List (same model, tasks, and other harness parts). Pair 1 compares the compact list with a fresh run of the original list. Pair 2 runs the compact list first. ``Compact only'' counts tasks the compact list solves and the original list misses. $p$ is an exact two-sided McNemar test, judged at the 0.05 level, outside Table~\ref{tab:mcnemar}. The sign test that counts each task once is in the text.}
 \label{tab:trim}
 \begin{tabular}{@{}lrrrrc@{}}
 \toprule
@@ -625,12 +621,12 @@ Pair 2 & 26 & 10 & 62 & 102 & 0.011 \\
 
 The compact list cuts context use: mean context per request falls about 30\%, from about 7{,}100 to 5{,}000 tokens. The likely reason it helps is that a shorter context reduces the model's drift over long multi-turn episodes and leaves the state it needs in view. We did not test that explanation directly. The compact list is also text in the context. Invalid tool names stay at zero for both lists.
 
-Fig.~\ref{fig:ladder} puts this setup on the same scale as the other conditions. The top bar is the compact tool list, the better of its two runs.
+Figure~\ref{fig:ladder} puts this setup on the same scale as the other conditions. The top bar is the compact tool list, the better of its two runs.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{ladder_n200.pdf}
-\caption{Multi-turn accuracy on 200 BFCL v4 tasks, Gemma-4-E2B-it. Each bar is a separate run, not a stack of the bars below it. Bars: share of tasks fully correct; error bars: Wilson 95\% intervals. Dark green: harness control on JSON text (the first full-stack run is outlined and in bold); light green: majority vote, the compute-heavy comparison; grey: output format alone; red: forced-valid output; orange: training. Dotted line: JSON-text baseline (30.5\%). Top bar: the full stack with a compact tool list, the better of its two runs (Table~\ref{tab:trim}).}
+\caption[Multi-turn accuracy on 200 BFCL v4 tasks, Gemma-4-E2B-it]{Multi-turn accuracy on 200 BFCL v4 tasks, Gemma-4-E2B-it. Each bar is a separate run, not a stack of the bars below it. Bars: share of tasks fully correct; error bars: Wilson 95\% intervals. Dark green: harness control on JSON text (the first full-stack run is outlined and in bold); light green: majority vote, the compute-heavy comparison; grey: output format alone; red: forced-valid output; orange: training. Dotted line: JSON-text baseline (30.5\%). Top bar: the full stack with a compact tool list, the better of its two runs (Table~\ref{tab:trim}).}
 \label{fig:ladder}
 \end{figure}
 
@@ -651,7 +647,7 @@ Two contrasts are firm. The best supervised fine-tune solves only 7 tasks that J
 \begin{table}[H]
 \centering
 \footnotesize
-\caption{Exact two-sided McNemar tests on per-task results (200 tasks each, the same tasks). ``A only'' and ``B only'' count tasks that one condition solves and the other misses. $p$ is uncorrected; ``Corrected'' marks whether it stays below 0.05 after correcting for these eight tests (Holm's method). Full stack: JSON text + state summary + stop on repeats + status card; minimal recipe: JSON text + stop on repeats + card. Exploratory comparisons outside this family are in Table~\ref{tab:mcnemar-x}.}
+\caption[Exact Two-Sided McNemar Tests on Per-Task Results]{Exact Two-Sided McNemar Tests on Per-Task Results (200 tasks each, the same tasks). ``A only'' and ``B only'' count tasks that one condition solves and the other misses. $p$ is uncorrected; ``Corrected'' marks whether it stays below 0.05 after correcting for these eight tests (Holm's method). Full stack: JSON text + state summary + stop on repeats + status card; minimal recipe: JSON text + stop on repeats + card. Exploratory comparisons outside this family are in Table~\ref{tab:mcnemar-x}.}
 \label{tab:mcnemar}
 \begin{tabular}{@{}llrrrc@{}}
 \toprule
@@ -683,12 +679,12 @@ The first mixes scored 1/200 (0.5\%). A \emph{stop target} is a training respons
 
 \section{A Rebuilt Mix Collapsed}
 
-The best-validation checkpoint of the rebuilt mix scored 2/20 on the gate (Fig.~\ref{fig:gate}).
+The best-validation checkpoint of the rebuilt mix scored 2/20 on the gate (Figure~\ref{fig:gate}).
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{gate20.pdf}
-\caption{20-task gate (the same 20 tasks for every bar; these are not 200-task accuracies). Error bars: Wilson 95\% intervals, in tasks. Green: the untuned model with the status card, which sets the bar (17/20). Orange: fine-tuned models, run with the card except the one marked ``no card''. Grey: the null test. ``Layout'': continued training on tool lists laid out like the test; ``stops cap'' and ``look-ups'': retrains with the stop share capped or look-up episodes added. Every model trained on the rebuilt mix fails (1--2/20), while the null test stays close to the bar. Self-distillation (training on the model's own checker-approved answers to simulated tasks) and its two rebalanced retrains land in between.}
+\caption[20-task gate]{20-task gate (the same 20 tasks for every bar; these are not 200-task accuracies). Error bars: Wilson 95\% intervals, in tasks. Green: the untuned model with the status card, which sets the bar (17/20). Orange: fine-tuned models, run with the card except the one marked ``no card''. Grey: the null test. ``Layout'': continued training on tool lists laid out like the test; ``stops cap'' and ``look-ups'': retrains with the stop share capped or look-up episodes added. Every model trained on the rebuilt mix fails (1--2/20), while the null test stays close to the bar. Self-distillation (training on the model's own checker-approved answers to simulated tasks) and its two rebalanced retrains land in between.}
 \label{fig:gate}
 \end{figure}
 
@@ -741,9 +737,9 @@ First, \emph{confirmatory runs}: re-score the full stack and the JSON baseline o
 \clearpage
 \phantomsection
 \tocline{References}
-\renewcommand{\bibname}{\textbf{REFERENCES}}
+\renewcommand{\bibname}{REFERENCES}
 \begingroup
-\titleformat{name=\chapter,numberless}[block]{\normalfont\normalsize\bfseries\centering}{}{0pt}{}
+\titleformat{name=\chapter,numberless}[block]{\normalfont\normalsize\centering}{}{0pt}{}
 \bibliographystyle{unsrtnat}
 \bibliography{../paper/references}
 \endgroup
@@ -761,7 +757,7 @@ First, \emph{confirmatory runs}: re-score the full stack and the JSON baseline o
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3pt}
-\caption{Primary error per failed task (200 tasks). Native is the native API. JSON text is calls written as JSON text. Stop = stop on repeats (gated); Ungated = stop on first repeat; Summary = state summary; Minimal = minimal recipe; Full = full stack; Vote = vote of five; CD = constrained decoding; Autom.\ = tool-name automaton; SFT = best fine-tune. Labels as defined in Chapter~\ref{sec:setup}.}
+\caption[Primary Error per Failed Task]{Primary Error per Failed Task (200 tasks). Native is the native API. JSON text is calls written as JSON text. Stop = stop on repeats (gated); Ungated = stop on first repeat; Summary = state summary; Minimal = minimal recipe; Full = full stack; Vote = vote of five; CD = constrained decoding; Autom.\ = tool-name automaton; SFT = best fine-tune. Labels as defined in Chapter~\ref{sec:setup}.}
 \label{tab:failfull}
 \begin{tabular}{@{}lrrrrrrrrrrr@{}}
 \toprule
@@ -779,7 +775,7 @@ Failed & 146 & 139 & 135 & 146 & 132 & 129 & 123 & 127 & 179 & 173 & 170 \\
 \begin{table}[H]
 \centering
 \footnotesize
-\caption{Exploratory McNemar tests, outside the eight-test correction family (uncorrected $p$; columns as in Table~\ref{tab:mcnemar}).}
+\caption[Exploratory McNemar Tests Outside the Eight-Test Correction Family]{Exploratory McNemar Tests, Outside the Eight-Test Correction Family (uncorrected $p$; columns as in Table~\ref{tab:mcnemar}).}
 \label{tab:mcnemar-x}
 \begin{tabular}{@{}llrrr@{}}
 \toprule
@@ -816,7 +812,7 @@ Self-distillation scored 8/20; in 6 of 12 failures the model said an ID or price
 \renewcommand{\arraystretch}{1.0}
 \centering
 \setlength{\tabcolsep}{3pt}
-\caption{Every scored condition (Gemma-4-E2B-it Q4\_K\_M). The ID is the internal log id. Interval: Wilson 95\%. Rows of 20 are screening checks, not 200-task accuracies.}
+\caption[Every Scored Condition]{Every Scored Condition (Gemma-4-E2B-it Q4\_K\_M). The ID is the internal log id. Interval: Wilson 95\%. Rows of 20 are screening checks, not 200-task accuracies.}
 \label{tab:board}\label{tab:runs}
 \scriptsize
 \setlength{\aboverulesep}{0.5pt}
@@ -871,7 +867,7 @@ ID & Condition & Result & Acc. & 95\% interval \\
 \begin{sloppypar}
 \section{Reproducibility}
 
-Hardware: MacBook Pro, Apple M4~Pro, 48~GB, with Metal acceleration (Apple's GPU interface). Temperature is 0 except for voting (0.7, $N{=}5$, one seed). The native API baseline used eight server slots and the other runs used four. Earlier runs used llama.cpp build 8111; the full-stack and compact-list runs used a later build, with the server flags \texttt{llama-server -{}-jinja -fa on -ngl 99 -c 65536 -{}-temp 0.0 -np 4 -cb -ub 1024}. BFCL v4 is read through the \texttt{bfcl-eval} package (the exact version per run was not logged). Fig. 2 and 5 are regenerated from these counts by \texttt{paper/\allowbreak{}figures/\allowbreak{}src/\allowbreak{}make\_refocus\_figs.py}, and Fig. 4 uses the same counts.
+Hardware: MacBook Pro, Apple M4~Pro, 48~GB, with Metal acceleration (Apple's GPU interface). Temperature is 0 except for voting (0.7, $N{=}5$, one seed). The native API baseline used eight server slots and the other runs used four. Earlier runs used llama.cpp build 8111; the full-stack and compact-list runs used a later build, with the server flags \texttt{llama-server -{}-jinja -fa on -ngl 99 -c 65536 -{}-temp 0.0 -np 4 -cb -ub 1024}. BFCL v4 is read through the \texttt{bfcl-eval} package (the exact version per run was not logged). Figures 2 and 5 are regenerated from these counts by \texttt{paper/\allowbreak{}figures/\allowbreak{}src/\allowbreak{}make\_refocus\_figs.py}, and Figure 4 uses the same counts.
 
 \end{sloppypar}
 
