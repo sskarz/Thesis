@@ -147,7 +147,7 @@ CH2_INTRO = (
 
 CH2_CLOSER = (
     "\n\nThe following chapters use only these ideas. They ask where a small model fails, "
-    "whether a training-free harness with a compact tool list can help, and whether fine-tuning can.\n"
+    "whether a training-free harness with a compact tool list can help, and whether training can.\n"
 )
 
 MODEL_SERVING = r"""\section{Model and Serving}
@@ -595,9 +595,9 @@ ABSTRACT = (
     "The model mainly fails at choosing the next step, not at writing a call, and forcing valid "
     "syntax made results worse. Without the compact list, the harness raised accuracy from 30.5\\% "
     "(JSON text alone) to 38.5\\% in its first run, a gain that is not significant after "
-    "correcting for multiple comparisons. Fine-tuning did not beat the untuned model. Public-data "
-    "fine-tunes scored at most 15.0\\%. Adapters trained on 501 tasks written and solved by a "
-    "larger teacher model learned the teacher's tasks; with the reasoning mode on, one scored 90 "
+    "correcting for multiple comparisons. Training changed the score little. Public-data "
+    "fine-tunes scored at most 15.0\\%. Adapters trained on 501 tasks that a larger teacher model "
+    "wrote and solved learned those tasks well, and with the reasoning mode on the best scored 90 "
     "and 92 of 200 against the untuned model's 88 and 89, a difference the paired tests did not "
     "detect.\n"
 )
@@ -927,6 +927,93 @@ def apply_december_revision(parts):
     parts["appD_distill"] = APP_DISTILL
     for anchor, item in GLOSSARY_ADDITIONS:
         parts["glossary"] = must_replace(parts["glossary"], anchor, item + "\n" + anchor, "glossary " + item[:30])
+    return condense_ch6(parts)
+
+# ---------------------------------------------------------------------------------------
+# Condensed training chapter (advisor request, 2026-12-09): one chapter called "Training",
+# neutral section headings, the results that mattered, appendix for the rest.
+# Numbers are the same records as above; nothing new.
+# ---------------------------------------------------------------------------------------
+
+CH6_V2_OPEN = r"""This chapter covers our attempts to improve the model by changing its weights. Training happened in two rounds. The first used public tool-calling data and a rebuilt mix of simulated episodes. The second, larger round used tasks that a much bigger \emph{teacher} model wrote and solved. Each trained model was scored against the untuned model on the same tasks. In the end, training moved the benchmark score very little. Run-by-run details are in Appendices~\ref{app:train} and~\ref{app:distill}."""
+
+CH6_V2_PUBLIC = r"""\section{Public and Rebuilt Data}
+
+Every model in this chapter is the untuned model plus an \emph{adapter}: a small set of LoRA weights trained while the original weights stay frozen. The first mixes, built from public data, solved 1 of 200 tasks. After a tool result, 78.1\% of their training targets were empty lists, so the model learned to stop after its first tool call while the benchmark needs several. Removing those stop targets and adding examples of recovering from an empty reply gave our best fine-tune on public data, 30 of 200 (15.0\%). That is still well below the untuned model's 61 of 200 with the same JSON-text calls. A model trained by preference optimization (DPO) scored 53 of 200 (26.5\%), which is not significantly different from the untuned model.
+
+We then rebuilt the training mix around 30{,}000 rows of simulated, execution-checked episodes and cleaned public data. Rather than spend a full 200-task run on every version, we screened models on a fixed set of 20 benchmark tasks, the \emph{gate}, whose bar of 17 is the untuned model's own score. The rebuilt mix scored 2 (Figure~\ref{fig:gate}). It usually made one call and stopped, even when a setup step such as logging in or changing directory came first. To check the training pipeline itself, a \emph{null test} trained the untuned model for one short pass on 156 of its own logged answers. It scored 15 of 20, close to the bar, which places the problem in the rebuilt data or in its much longer training. Two later retrains on the model's own checked answers, aimed at the balance between stopping and looking things up, scored 14 and 12 of 20 (Appendix~\ref{app:train}).
+
+@@GATE@@"""
+
+CH6_V2_TEACHER = r"""\section{Training on a Teacher's Answers}
+
+For the second round we built data in which every answer was checked. The teacher, DeepSeek V4.1 Flash reached through a commercial API, wrote tasks in the benchmark's style on the benchmark's simulated services and then solved them inside the same harness the student uses at test time. We kept only the answers that the benchmark's checker accepted, and none of the 200 test tasks was used. A few small rounds came first; in each of them the untuned model solved at least as many screening tasks as the trained versions (Table~\ref{tab:distill-rounds}). We then scaled the data up. Two batches of about ten thousand authoring attempts each produced 501 usable tasks after the filters shown in Figure~\ref{fig:pipeline}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{training_pipeline.pdf}
+\caption{How the teacher-student training data were built. Each box is a step, and the bold counts are the tasks left after it for the first and second authoring batch. A slot is one authoring attempt by the teacher. A task became training data only if it ran in the benchmark's simulated backend, passed the state checks and the judge, and was solved by the teacher in the student's own harness. Exact counts and review samples are in Appendix~\ref{app:distill}.}
+\label{fig:pipeline}
+\end{figure}
+
+From the first batch we trained two adapters with the same recipe and two answer formats. The \emph{direct-answer} adapter writes only the calls and runs with the model's thinking mode off (Chapter~\ref{sec:setup}). The \emph{reasoning-first} adapter writes two or three sentences of reasoning, taken from the teacher, before the same calls, and runs with thinking on."""
+
+CH6_V2_RESULTS = r"""\section{Results}
+
+Both adapters were first scored on 155 held-out tasks from the teacher's own generator. On these, training helped a great deal: the adapters solved 113 to 118 tasks, against 59 and 61 for the untuned model (Figure~\ref{fig:trainres}, top). Because the tasks come from the same source as the training data, this screen mostly shows how well the adapters learned the teacher's kind of task.
+
+The 200 benchmark tasks tell a different story (Figure~\ref{fig:trainres}, bottom). Every run used the best harness from Chapter~\ref{sec:helps}. In the registered test, whose plan and decision rule were written down before any trained model was scored, the direct-answer adapter scored 69 in both of its runs, against 88 and 89 for the untuned model. Across the two pairs the untuned model was better on 35 tasks and the adapter on 15 (sign test, $p=0.0066$). That test changed two things at once, though, because the adapter answered with thinking off. A single untuned run with thinking off scored 48, which suggests that much of the gap came from the thinking mode itself.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{training_results.pdf}
+\caption{Trained adapters against the untuned model. Each dot is one run. Top: 155 synthetic screening tasks from the teacher's generator; the dotted line marks the bar of 70 set before training. Bottom: the 200 benchmark tasks, all on the best harness. Filled dots are runs from the screening rule or the registered test; open dots are exploratory runs made afterwards. The adapters' large lead on the teacher's tasks largely disappears on the benchmark.}
+\label{fig:trainres}
+\end{figure}
+
+We then compared the reasoning-first adapter with the untuned model with thinking on for both, again in two pairs. This comparison is exploratory, since the adapter was chosen after the registered result. The adapter scored 90 and 92 and the untuned model 88 and 89. Over both pairs the adapter was better on 25 tasks and worse on 20 (sign test, $p=0.55$), so the paired test found no difference. Its 92 of 200 is the highest single run in this thesis, although the test cannot separate it from the untuned model.
+
+Taken together, training moved the benchmark score very little. The model's thinking mode mattered more than anything we trained, and a screen built from the training data's own generator overstated how much the adapters had gained. A third round of data, built to cover the services' functions more evenly, was prepared but never trained (Appendix~\ref{app:distill})."""
+
+CONTRIB3_V2 = r"""  \item \textbf{Training.} Fine-tunes on public data scored below the untuned model, the best at 15.0\% against 30.5\% with the same JSON-text calls. We then trained adapters on 501 tasks that a much larger teacher model wrote and solved, keeping only answers the benchmark's checker accepted. The adapters learned the teacher's tasks well, yet on the benchmark the best of them scored 90 and 92 of 200 against 88 and 89 for the untuned model, a difference the paired tests did not detect. The model's thinking mode mattered more than training did (Chapter~\ref{sec:train})."""
+
+DISCUSSION_TRAIN_V2 = "Levers that constrain the written form hurt. Training on public data mostly changed when the model stopped, and the best teacher-trained adapter scored about the same as the untuned model."
+
+CONCLUSION_TRAIN_V2 = (
+    "Training moved the score very little. Fine-tunes on public data scored well below the untuned "
+    "model (best 15.0\\% against 30.5\\%). Adapters trained on 501 tasks that a larger teacher model "
+    "wrote and solved learned those tasks well, yet on the benchmark the best of them scored 90 and 92 "
+    "of 200 against 88 and 89 for the untuned model, a difference the paired tests did not detect. "
+)
+
+ABSTRACT_TRAIN_OLD = (
+    "Fine-tuning did not beat the untuned model. Public-data "
+    "fine-tunes scored at most 15.0\\%. Adapters trained on 501 tasks written and solved by a "
+    "larger teacher model learned the teacher's tasks; with the reasoning mode on, one scored 90 "
+    "and 92 of 200 against the untuned model's 88 and 89, a difference the paired tests did not "
+    "detect.\n"
+)
+ABSTRACT_TRAIN_NEW = (
+    "Training moved the score very little. Public-data "
+    "fine-tunes scored at most 15.0\\%. Adapters trained on 501 tasks that a larger teacher model "
+    "wrote and solved learned those tasks well, and with the reasoning mode on the best scored 90 "
+    "and 92 of 200 against the untuned model's 88 and 89, a difference the paired tests did not "
+    "detect.\n"
+)
+
+
+def condense_ch6(parts):
+    gate = _float_span(parts["ch6"], "fig:gate").group(0)
+    parts["ch6"] = "\n\n".join([CH6_V2_OPEN, CH6_V2_PUBLIC, CH6_V2_TEACHER, CH6_V2_RESULTS]) + "\n\n" + gate
+    parts["ch1"] = replace_span(
+        parts["ch1"],
+        r"  \item \textbf{Fine-tuning did not beat the untuned model.}",
+        r"(Chapter~\ref{sec:train}).",
+        CONTRIB3_V2,
+        "contribution 3 v2",
+    )
+    parts["ch7"] = must_replace(parts["ch7"], DISCUSSION_TRAIN_NEW, DISCUSSION_TRAIN_V2, "discussion training v2")
+    parts["ch8_concl"] = must_replace(parts["ch8_concl"], CONCLUSION_TRAIN_NEW, CONCLUSION_TRAIN_V2, "conclusion training v2")
     return parts
 
 
