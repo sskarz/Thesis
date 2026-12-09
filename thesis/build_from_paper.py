@@ -1016,6 +1016,52 @@ def condense_ch6(parts):
     parts["ch8_concl"] = must_replace(parts["ch8_concl"], CONCLUSION_TRAIN_NEW, CONCLUSION_TRAIN_V2, "conclusion training v2")
     return parts
 
+ABSTRACT = (
+    "Small language models can run on a laptop and call tools, but they often fail when a later "
+    "call depends on an earlier one. This thesis studies Gemma-4-E2B-it, a model with about two "
+    "billion effective parameters, on 200 multi-turn tasks from the Berkeley Function Calling "
+    "Leaderboard. A task is correct only when a simulated backend ends in the right state, "
+    "such as a car's engine being on.\n"
+    "\n"
+    "The best setup leaves the weights fixed. A harness, the program around the model, "
+    "writes calls as JSON text, records the current state, stops repeated calls, and shows "
+    "a short card advising the next move. On that harness, a compact tool list (the same tools, with "
+    "each group's shared description stated once) scored 88 of 200 (44.0\\%) in one run and 84 of "
+    "200 (42.0\\%) in another, against 71 and 72 for the original list.\n"
+    "\n"
+    "The model's failures lie mostly in choosing the next step rather than writing a call, and "
+    "forcing valid syntax made results worse. Without the compact list, the harness raised accuracy "
+    "from 30.5\\% (JSON text alone) to 38.5\\% in its first run, a gain that is not significant after "
+    "correcting for multiple comparisons. Training changed the score little. Public-data fine-tunes "
+    "scored at most 15.0\\%, and adapters trained on 501 tasks that a larger teacher model wrote and "
+    "solved learned those tasks; with the reasoning mode on, the best scored 90 and 92 of 200 "
+    "against the untuned model's 88 and 89, a difference the paired tests did not detect.\n"
+)
+
+RESTYLE_DIR = here / "restyle"
+
+
+def apply_restyle(tex):
+    """Final prose of each chapter lives in thesis/restyle/<label>.tex (label with ':' -> '_').
+    Floats inside those files are kept verbatim from the generated text."""
+    pat = re.compile(r"\\chapter\{([^}]*)\}\n\\label\{([^}]*)\}\n")
+    ms = list(pat.finditer(tex))
+    out, pos = [], 0
+    for i, m in enumerate(ms):
+        f = RESTYLE_DIR / (m.group(2).replace(":", "_") + ".tex")
+        start = m.end()
+        stops = [ms[i + 1].start() if i + 1 < len(ms) else len(tex)]
+        for marker in ("%======================== BACK MATTER", "\\end{document}"):
+            j = tex.find(marker, start)
+            if j > 0:
+                stops.append(j)
+        end = min(stops)
+        out.append(tex[pos:start])
+        out.append(f.read_text() if f.exists() else tex[start:end])
+        pos = end
+    out.append(tex[pos:])
+    return "".join(out)
+
 
 def apply_overrides(parts):
     # Chapter 1: keep the problem sentence, drop the numbered contribution list.
@@ -1495,6 +1541,7 @@ def main():
     tpl = abbreviate_figure_refs(tpl)
     tpl = rename_shorter_list(tpl)
     tpl = title_captions(tpl)
+    tpl = apply_restyle(tpl)
     if "%%" in re.sub(r"%%%+", "", tpl):
         raise SystemExit("unfilled slot")
     check_output(tpl)

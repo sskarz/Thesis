@@ -33,3 +33,8 @@ Scope: CSULA thesis (`thesis/build_from_paper.py`, `thesis/main.tpl.tex`, genera
 - Optional: run `make dist` on the Mac for the full-font copy.
 
 Reviewer: Claude (Cowork session).
+
+## Style pass (Sanskar, 2026-12-09)
+- Chapter 6 condensed and retitled "Training"; neutral section headings.
+- Prose of every chapter, the abstract, and Appendices A and B rewritten for flow in the same style. Content, numbers, citations, cross-references and floats are unchanged. A script compared every chapter before and after: no number was added or changed, and the only numbers dropped belong to two removed repeat sentences ("These 71 and 72 of 200 are the same runs as …"). All figures and tables are byte-identical.
+- Build change: the final chapter prose now lives in `thesis/restyle/<label>.tex`, and `apply_restyle()` swaps each file in after generation. Edits to `paper/main.tex` no longer reach the thesis chapter bodies; edit the restyle files instead.

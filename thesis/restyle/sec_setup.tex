@@ -1,0 +1,44 @@
+\section{Model and Serving}
+
+All results use Gemma-4-E2B-it quantized with Q4\_K\_M, a 4-bit weight format of llama.cpp, and served by \texttt{llama-server} on a laptop. Decoding is greedy (temperature 0) everywhere except in majority voting, although greedy runs are still not identical from one run to the next (Chapter~\ref{sec:helps}). The machine, the server build, and the flags are listed in Appendix~\ref{app:runs}. Most runs used four parallel server slots, while the native API baseline used eight; we did not check whether the two settings give the same greedy outputs. Gemma-4-E2B-it can also write a reasoning passage before its answer, which we call its \emph{thinking mode}. The chat template switches it on unless a request switches it off. The 200-task runs of the compact-list comparison (Chapter~\ref{sec:helps}) and the untuned runs of Chapter~\ref{sec:train} had it on unless stated otherwise.
+
+
+\section{Harness Interventions}
+
+None of the interventions below touches the weights, and in every case a task counts as correct only when the multi-turn checker returns valid. Each piece of the harness has an intended role: the state summary addresses lost state, the stop rule addresses repetition, and the status card addresses the decision of whether to act or stop.
+\begin{itemize}\setlength{\itemsep}{1pt}
+  \item \textbf{JSON text} in place of the native API. Following Appendix~B of~\cite{taheri2026iffc}, the tool list is left out of the API request, and the system prompt asks for a JSON list of \texttt{\{function\_name, parameters\}} objects in ordinary text. The harness parses these calls and maps them to the same BFCL function strings as native calling, and tool results return as user messages.
+  \item \textbf{State summary.} After each executed call, the harness writes a short \texttt{[STATE]} snapshot into the conversation with facts taken from real results, such as the current directory, the known files, and the last calls. The last two turns stay verbatim and older raw outputs are dropped. The summary is written by the harness, never by the model.
+  \item \textbf{Stop on repeats.} After a tool result, the harness ends the turn if the model proposes the same calls as in its previous step, or if every proposed call was already executed in this user request and the request has seen at least six non-empty tool steps. Otherwise it executes the calls. The six-step count resets with each new user request, and an \emph{ungated} variant drops the minimum altogether.
+  \item \textbf{Status card.} A four-line card is prefixed to a working copy of the latest user message, so the stored conversation stays unchanged. Its fields are \texttt{goal} (the latest user request, truncated), \texttt{slots} (up to eight key--value facts from executed arguments and results), \texttt{last} (the last executed call and its outcome), and \texttt{next}. The \texttt{next} field advises \texttt{refuse} if no tools are available, \texttt{ask} if the last result signals a missing or invalid argument, \texttt{final} (finish) if the user's message is a closing ``thanks'' or ``done'', and \texttt{call} otherwise. The advice does not constrain decoding, and the card never sees reference answers. It is a single-pass card and should not be confused with the multi-pass OODA-Tool of~\cite{guo2026ooda}. Together, JSON text, stop on repeats, and the card make up the \emph{minimal recipe}.
+  \item \textbf{Full stack.} JSON text, the state summary, stop on repeats, and the status card, decoded greedily. The summary is written into the stored conversation after each executed call, and the card is prefixed to a working copy of the latest user message. Its first run is the harness we compare with JSON text.
+  \item \textbf{Compact tool list.} Built on the full stack, it keeps every tool in the prompt but states each tool group's shared description once instead of repeating it, and prints each schema without indentation. No tools are removed or retrieved, and the model, the four pieces above, and the tasks all stay the same.
+  \item \textbf{Vote of five.} On top of the state summary, the harness samples five candidate calls at temperature 0.7 at each step, executes the most common \texttt{(function\_name, arguments)} pair once, and continues. It serves as a compute-heavy point of comparison and involves no learned verifier.
+  \item \textbf{Forced-valid decoding.} \emph{Constrained decoding} makes two requests per call. The first restricts the output to an empty list or a list of valid tool names, and the second restricts the arguments to each tool's JSON schema. No native tool grammar is active, so this approximates the tag-triggered dispatch of XGrammar-2~\cite{dong2026xgrammar2} on a stock llama.cpp server. A \emph{tool-name automaton}, inspired by~\cite{yu2026ptc}, restricts only the tool name to valid names and leaves the arguments free. It runs on JSON text without stop on repeats, so its accuracy cannot be compared with the F1 that work reports.
+\end{itemize}
+
+A state summary, written from results the harness has already executed, looks like this:
+\begin{quote}\singlespacing\footnotesize\ttfamily\setlength{\topsep}{2pt}\setlength{\partopsep}{0pt}
+[STATE]\\ cwd: /workspace/notes\\ files: todo.txt, log.csv\\ last: cd(folder='notes')->ok
+\end{quote}
+\noindent\begin{minipage}{\linewidth}
+A status card, prefixed to the latest user message, looks like this:
+\begin{quote}\singlespacing\footnotesize\ttfamily\setlength{\topsep}{2pt}\setlength{\partopsep}{0pt}
+[OODA]\\ goal: lock the doors and start the engine\\ slots: lockStatus=locked\\ last: startEngine()->error: brake pedal must be pressed\\ next: call
+\end{quote}
+\end{minipage}
+
+
+\section{Training}
+
+We train LoRA adapters on Gemma-4-E2B-it with MLX~\cite{mlx}, merge and quantize them to Q4\_K\_M, and evaluate them with JSON text. The \emph{rebuilt mix} has 30{,}000 rows, about 45\% of them newly simulated episodes and the rest cleaned public data, while earlier mixes use ToolACE and sampled xLAM data. We also train one DPO model. The \emph{gate} is a set of 20 tasks from the same split, run with the status card, and its bar is 17/20. Chapter~\ref{sec:train} additionally trains adapters on tasks that a larger \emph{teacher} model wrote and solved, and describes that setup there.
+
+\section{Error Labels}
+
+Each failed task receives one primary label, given by the first check of the benchmark's own checker that fails. The checker goes through the turns in order and stops at the first failure, and within a turn it runs three checks in a fixed order. An \emph{empty turn} is a turn with no call where the reference makes at least one. A \emph{state mismatch} means that after the turn a simulated backend's state differs from the reference's; a state-changing call that never succeeded, such as starting an engine, shows up here. An \emph{under-call} means the state matches but a result returned by the reference's calls never appeared among the model's results, typically because a look-up whose answer the user asked for was never run. A call the harness cannot parse counts as no call.
+
+\section{Statistics}
+
+Each reported accuracy comes with a Wilson 95\% interval~\cite{wilson1927}, a range that stays reliable even when few tasks are correct. When two conditions are compared on the same 200 tasks, we use an exact two-sided McNemar test~\cite{mcnemar1947}, which counts only the tasks that the two conditions decide differently. The $p$-value is the chance of a gap at least that large if the conditions were equal. A $p$-value above 0.05 means the test did not detect a difference; it does not show that the two conditions perform equally.
+
+Eight comparisons were corrected together so that the chance of any false alarm among them stays at 5\%. The compact tool list was tested separately, with two runs in opposite order. Appendix~\ref{app:stats} lists the comparisons in the family and explains how the two pairs were combined.

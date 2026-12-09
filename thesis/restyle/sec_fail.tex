@@ -1,0 +1,20 @@
+\section{One Call Is Easy; a Chain Is Not}
+
+On three single-call BFCL categories (840 cases), Gemma-4-E2B-it scores 772/840 through the native API (91.9\%, interval 89.9--93.6\%; Table~\ref{tab:board}). The \emph{Simple} category offers one function and asks for that call (375/400), \emph{Multiple} offers several functions and asks for the right one (183/200), and \emph{Irrelevance} offers functions for a query that needs no call (214/240). We leave out the two parallel-call categories because earlier runs on this server hit a tool-grammar bug that truncated multi-call output. On multi-turn tasks, the \emph{same model, quantization and server} completes only 54 of 200 (27.0\%). The two settings differ in how they are graded as well as in length, but the gap is consistent with the idea that the bottleneck lies in carrying a chain of calls through a changing state, more than in choosing any single call.
+
+\section{Most Failures Are About the World}
+
+The most common label is the \emph{state mismatch}, and the loop in Figure~\ref{fig:vignette} is an example. The model locks the doors and then tries to start the engine, and both calls are valid. The backend replies that the brake pedal has to be pressed first, but the model never presses it, so the engine stays off and the vehicle's final state differs from the reference. An \emph{under-call} is subtler. There the final state is right, but a result the user asked for, such as a file's contents or a stock price, never appeared because the look-up that returns it never ran.
+
+Figure~\ref{fig:fail} breaks down the failed tasks, with the full counts in Table~\ref{tab:failfull}. For every JSON-text condition, state mismatch is the largest group (53--109 tasks). With plain JSON text it is followed by empty turns (41) and under-calls (38), whereas the native API has more empty turns (59) and far fewer under-calls (19). Harness control mainly removes empty turns: the full stack has 20 of them against 41 for JSON text, while its state mismatches stay at 68 (60 for JSON text). Since parse failures can only show up as empty turns, most of the remaining failures have little to do with formatting.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{failure_anatomy.pdf}
+\caption[Why tasks fail]{Why tasks fail. Each bar is one condition on the same 200 tasks (* marks the first full-stack run; Constr.\ decod.\ = constrained decoding; Name autom.\ = tool-name automaton; Best SFT = best fine-tune; conditions as in Chapter~\ref{sec:setup}); its height is the number of failed tasks, split by primary error label (Chapter~\ref{sec:setup}). Harness control mostly removes empty turns (grey); wrong final states (blue) remain. Forced-valid output and the best fine-tune shift failures into under-calls (orange) and state mismatches. The compact tool list is omitted.}
+\label{fig:fail}
+\end{figure}
+
+\section{Forcing Valid Syntax Hurts}
+
+If most failures came from malformed output, guaranteeing valid output should help. In practice it does the opposite. Two-pass constrained decoding scores 21/200 (10.5\%; interval 7.0--15.5\%), 20.0\pp below JSON text, with 70 under-calls and 95 state mismatches. The tool-name automaton scores 27/200 (13.5\%; 9.4--18.9\%), and its state mismatches rise to 102. Our two-pass program forces each call into valid syntax and only approximates full grammar engines~\cite{dong2026xgrammar2}, but the effect is large and points the wrong way. A call can be perfectly valid and still be the wrong next step.

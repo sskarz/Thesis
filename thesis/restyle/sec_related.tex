@@ -1,0 +1,23 @@
+This chapter introduces the benchmark and the ideas the experiments build on: how a call is written, what it means to force that writing to be valid, what the program around the model can do, and how tool-calling models are usually trained.
+
+\section{Benchmark}
+
+The Berkeley Function Calling Leaderboard (BFCL) evaluates language models as API callers~\cite{patil2023gorilla,patil2024bfcl}. Its single-turn categories compare one emitted call with a reference using an abstract-syntax-tree (AST) matcher. Its multi-turn categories instead run the model in an agent loop against simulated backends, such as VehicleControl and GorillaFileSystem (a sandboxed Unix-like filesystem), and compare each backend's final state with a reference. A \emph{turn} is one user request together with everything the model does before handing control back, and each multi-turn task has several turns. We use the \emph{multi-turn base} split, which has 200 tasks with all tools available. Accuracy is the fraction of these 200 tasks whose final state matches the reference.
+
+\section{Output Channel}
+
+With the \emph{native API}, the server receives a tool list and the model returns structured \texttt{tool\_calls}, as in most production APIs. With \emph{JSON text}, the prompt instead asks the model to write its calls as a JSON list in ordinary text, and the harness parses them. Taheri et al.\ report that small models follow such JSON instructions more reliably than native tool APIs on single-turn BFCL~\cite{taheri2026iffc}, and we use their single-model variant.
+
+\section{Constrained Decoding}
+
+Grammar-constrained generation restricts each next token so that the output is always valid, for example against a JSON schema or a list of tool names~\cite{willard2023outlines,dong2026xgrammar2}. Yu et al.\ constrain tool names with a token-level automaton~\cite{yu2026ptc}. Restricting the format can also lower answer quality~\cite{tam2024format}. Chapter~\ref{sec:fail} tests whether forcing valid output helps in a multi-turn loop.
+
+\section{Harness-Side Control and Test-Time Compute}
+
+Context-compression methods summarize long histories~\cite{kang2025acon}. Our state summary differs in that the harness writes it from results it has already executed. Observe--orient--decide--act (OODA) controllers structure the steps of an agent~\cite{guo2026ooda}; our status card borrows only the name. Guided templates add a reasoning scaffold before each call~\cite{he2025gst}. Sampling several answers and voting is a standard way to trade compute for accuracy~\cite{snell2024testtime}, and our vote of five serves as that baseline.
+
+\section{Training for Tool Use}
+
+Specialist small callers such as xLAM~\cite{zhang2024xlam} and Hammer~\cite{ye2025hammer} are trained on synthetic tool data such as ToolACE~\cite{liu2024toolace} and APIGen~\cite{liu2024apigen}. \emph{Supervised fine-tuning} (SFT) trains a model to reproduce target responses. We use low-rank adapters (LoRA)~\cite{hu2021lora}, which are small trainable matrices added to frozen weights. \emph{Direct Preference Optimization} (DPO) trains on pairs of preferred and rejected responses~\cite{rafailov2023dpo,jung2025diatool}. The terms used in this thesis are collected in the glossary before Chapter 1.
+
+The chapters that follow rely only on these ideas. They ask where a small model fails, whether a training-free harness with a compact tool list can help, and whether training can.
