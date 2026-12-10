@@ -347,7 +347,7 @@ GLOSSARY
 
 %%ch1%%
 
-The rest of this thesis is organized as follows. Chapters~\ref{sec:related} and~\ref{sec:setup} give the background and the setup. Chapter~\ref{sec:fail} is the failure analysis. Chapter~\ref{sec:helps} is the harness, including the compact tool list. Chapter~\ref{sec:train} is fine-tuning. Chapters~\ref{sec:discussion} and~\ref{sec:conclusion} discuss the results and close. The appendices hold the details.
+The rest of this thesis is organized as follows. Chapters~\ref{sec:related} and~\ref{sec:setup} give the background and the setup. Chapter~\ref{sec:fail} is the failure analysis. Chapter~\ref{sec:helps} is the harness, including the compact tool list. Chapter~\ref{sec:train} is training. Chapters~\ref{sec:discussion} and~\ref{sec:conclusion} discuss the results and close. The appendices hold the details.
 
 \chapter{Background and Related Work}
 \label{sec:related}
@@ -369,7 +369,7 @@ The rest of this thesis is organized as follows. Chapters~\ref{sec:related} and~
 
 %%ch5%%
 
-\chapter{Fine-Tuning}
+\chapter{Training}
 \label{sec:train}
 
 %%ch6%%
@@ -396,7 +396,7 @@ The rest of this thesis is organized as follows. Chapters~\ref{sec:related} and~
 \begingroup
 \titleformat{name=\chapter,numberless}[block]{\normalfont\normalsize\centering}{}{0pt}{}
 \bibliographystyle{unsrtnat}
-\bibliography{../paper/references}
+\bibliography{../paper/references,thesis_refs}
 \endgroup
 
 \appendix
@@ -432,5 +432,10 @@ The compact tool list is not one of those eight tests. It is judged at the 0.05 
 \end{sloppypar}
 
 %%appC_trim%%
+
+\chapter{Teacher-Student Training Details}
+\label{app:distill}
+
+%%appD_distill%%
 
 \end{document}

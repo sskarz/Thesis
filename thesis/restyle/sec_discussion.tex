@@ -1,0 +1,23 @@
+
+
+\section{State, Not Syntax}
+
+Across these conditions, the hard part for the model is choosing the next step from the current state of the world, including deciding when to stop. Writing a valid call is comparatively easy. The levers that helped are the ones that support that decision: a summary of real results, a gated stop, and a card that mainly controls whether the model acts. The compact list cuts context use by about 30\%, and the likely reason it helps is that a shorter context reduces drift over long episodes and keeps the state the model needs in view (Chapter~\ref{sec:helps}). The state summary was designed to put lost facts back in view, yet what it mainly reduced was the number of empty turns. Among the labelled runs, none of the levers reduces state mismatches, which remain the largest failure type, so the gains seem to come from calling or stopping at the right moment. State tracking, as the state mismatch counts show, is still where the model fails most. Levers that constrain the written form hurt. Training on public data mostly changed when the model stopped, and the best teacher-trained adapter scored about the same as the untuned model.
+
+
+\section{What We Recommend}
+
+For this model and this benchmark, the best setup we found is the full stack with the tool list written more compactly: JSON-text calls, a harness-written state summary, a gated stop rule, a status card, and the same tools with each group's shared description stated once. All of these run greedily and need no training data or training compute. The compact list added about 7 points across two paired runs and cut context per request by about 30\%. The minimal recipe, which leaves out the state summary, is a smaller fallback. For anyone who does fine-tune, we suggest screening on task-level checks rather than validation loss, using screening tasks that do not come from the training data's own generator, and keeping the model's thinking mode the same as in the setup used for comparison. Even the best run, the full stack with the compact list, finishes only 88 of 200, and a repeat of the same harness does not pass the same tasks every time. On this benchmark, the model still fails most multi-step tasks.
+
+
+\section{Limitations}
+
+\begin{itemize}\setlength{\itemsep}{1pt}
+  \item \textbf{One model, one split, one device.} All multi-turn results use Gemma-4-E2B-it on the 200-task base split on one laptop, and the stop threshold, the card's fields, and the training filters were chosen on these same tasks. Other models and harder splits are left for future work.
+  \item \textbf{The harness was assembled on these tasks.} We put the full stack together after earlier results on the same 200 tasks were already known, and fixed the family of eight tests after that. Its gain over JSON text does not survive the correction for that family.
+  \item \textbf{Run-to-run variation.} Repeated runs of one harness differ on individual tasks, so we report replicated pairs.
+  \item \textbf{The compact list.} It ran as two pairs on the same 200 tasks, outside the eight-test correction family. Its 44.0\% is the better of two replicated runs, and a held-out check is the first confirmatory run proposed in Chapter~\ref{sec:conclusion}.
+  \item \textbf{The screening gate was built from the same split.} The 20 gate tasks were picked using earlier per-task results from the same split, and the bar is the score of the setup the gate screens against. The gate was designed as a fast screen, with confirmation left to full runs.
+  \item \textbf{Training evidence is narrow.} We used one teacher, one seed per adapter, and screening banks from the same generator as the training data. The registered 200-task test compared answer styles as well as training, and the one matched comparison was exploratory, chosen after that result.
+\end{itemize}
+

@@ -1,0 +1,142 @@
+If the bottleneck is choosing the next step, the harness is a natural place to intervene, because it sees every executed result. Every change below is greedy except the vote of five, and none of them touches the weights. Table~\ref{tab:board} (Appendix~\ref{app:runs}) gives the exact counts and intervals for every condition.
+
+\section{JSON Text over the Native API}
+
+JSON text scores 61/200 against 54/200 on the native API, a lead of 3.5 percentage points that is not statistically significant ($p=0.32$). A seven-step reasoning template on the native API also scored 61/200 and tied JSON text, with 19 tasks swapping in each direction and state mismatches rising to 79. The gap therefore reflects the shape of the prompt as well as the channel that carries the call, and we do not credit the channel switch alone with a gain. We build the later steps on JSON text because the harness can parse and inspect those calls directly, which also means the harness levers were evaluated on the stronger baseline.
+
+
+\section{State Summary}
+
+The harness-written snapshot scores 68/200, 3.5 percentage points above JSON text ($p=0.30$). Empty turns fall from 41 to 31 while state mismatches hold steady (60 to 64), so the summary mainly seems to keep the model calling.
+
+\section{Stop on Repeats and the Status Card}
+
+The gated stop rule scores 65/200 (+2.0\pp, $p=0.48$). Stopping at the \emph{first} repeat instead scores 54/200, 11 tasks below the gated rule, and all 37 forced stops fell on tasks that failed. Adding the status card gives the minimal recipe, which scores 71/200 (35.5\%, +5.0\pp over JSON text, $p=0.16$). Compared with stop on repeats alone, empty turns fall from 38 to 17 while state mismatches rise from 60 to 71, which suggests the card acts mainly as a control over whether the model acts or abstains.
+
+\section{Full Stack}
+
+Combining all four greedy changes scores 77/200 (38.5\%, interval 32.0--45.4\%). Paired against JSON text, the full stack solves 30 tasks that JSON text misses and misses 14 that JSON text solves (Table~\ref{tab:mcnemar}). Its differences from the minimal recipe, the state summary alone, and the vote of five are not statistically significant, which does not mean the conditions perform equally. Because we assembled this configuration using earlier results on the same tasks, we report its lead as in-sample (Chapter~\ref{sec:discussion}). The next section keeps this harness and changes only how the tool list is written.
+
+\section{The Best Setup: A Compact Tool List}
+
+The best setup is the full stack with its tool list written more compactly. It scored 88 of 200 (44.0\%) in its better run and 84 of 200 (42.0\%) in the other, both on the same 200 tasks; it has not yet been tested on new ones. The full stack sends every tool to the model, and its tool list is long because tools in the same group share a description that was repeated on every tool, with each schema indented. In the compact list we state each group's shared description once and print the schemas without indentation (Figure~\ref{fig:compact}). No tools are removed or retrieved, and the model, the four pieces of the full stack, and the tasks all stay the same. Like the state summary and the card, the compact list is harness-side control delivered through the model's context.
+
+\begin{figure}[H]
+\centering
+\noindent\textbf{Original list.} Median opening prompt 4{,}923.5 tokens.
+\begin{lstlisting}
+[
+  {
+    "name": "cat",
+    "description": "This tool belongs to the Gorilla file system. It is a simple file system that allows users to perform basic file operations such as navigating directories, creating files and directories, reading and writing to files, etc. Tool description: Display the contents of a file of any extension from currrent directory.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "file_name": {
+          "type": "string",
+          "description": "The name of the file from current directory to display. No path is allowed. "
+        }
+      },
+      "required": [
+        "file_name"
+      ]
+    }
+  },
+  {
+    "name": "cd",
+    "description": "This tool belongs to the Gorilla file system. It is a simple file system that allows users to perform basic file operations such as navigating directories, creating files and directories, reading and writing to files, etc. Tool description: Change the current working directory to the specified folder.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "folder": {
+          "type": "string",
+          "description": "The folder of the directory to change to. You can only change one folder level at a time. "
+        }
+      },
+      "required": [
+        "folder"
+      ]
+    }
+  }
+]
+...
+\end{lstlisting}
+\par\vspace{6pt}
+\noindent\textbf{Compact list.} Median opening prompt 2{,}888 tokens, a 41\% cut.
+\begin{lstlisting}
+This tool belongs to the Gorilla file system. It is a simple file system that allows users to perform basic file operations such as navigating directories, creating files and directories, reading and writing to files, etc.
+[{"name": "cat", "description": "Display the contents of a file of any extension from currrent directory.", "parameters": {"type": "object", "properties": {"file_name": {"type": "string", "description": "The name of the file from current directory to display. No path is allowed. "}}, "required": ["file_name"]}}, {"name": "cd", "description": "Change the current working directory to the specified folder.", "parameters": {"type": "object", "properties": {"folder": {"type": "string", "description": "The folder of the directory to change to. You can only change one folder level at a time. "}}, "required": ["folder"]}}]
+...
+\end{lstlisting}
+\caption[File-system tools from the multi-turn tasks, printed both ways]{File-system tools from the multi-turn tasks, printed both ways. Both panels contain the same tools. The original list repeats the group's shared description on each tool and indents each schema. The compact list states that description once and prints the schemas without indentation. The excerpt is the first two tools of the group; an ellipsis marks the rest. The labels are the measured median lengths of the full opening prompt, 4{,}923.5 and 2{,}888 tokens, a 41\% cut.}
+\label{fig:compact}
+\end{figure}
+
+We compared the compact list with a fresh run of the original list, and then repeated the comparison in the opposite order with the compact list run first (Table~\ref{tab:trim}). Both pairs use the same model, the same 200 tasks, and the same other harness parts. The 10-task check and the token and timing counts are in Appendix~\ref{app:trim}.
+
+In the first pair, the compact list scores 84 of 200 (42.0\%, interval 35.4--48.9\%) and the original list 71 of 200 (35.5\%, interval 29.2--42.3\%). The compact list solves 13 more tasks overall: it solves 26 that the original list misses and misses 13 that the original list solves, with 58 solved by both and 103 by neither. An exact two-sided McNemar test gives $p=0.053$, just short of the 0.05 level.
+
+The second pair served as the confirmation. Here the compact list scores 88 of 200 (44.0\%, interval 37.3--50.9\%), our best single run, and the original list 72 of 200 (36.0\%, interval 29.7--42.9\%). The compact list solves 26 tasks that the original list misses and misses 10 that it solves, with 62 solved by both and 102 by neither ($p=0.011$), which clears the 0.05 level, so the gain replicated. The original-list scores of 71 and 72 of 200 come from the same runs as the 35.5\% and 36.0\% full-stack reruns.
+
+The test we rely on counts each task once across both pairs. The compact list does better on 33 tasks and the original list on 17, with 150 ties (exact two-sided sign test, $p=0.033$). The gain is about 7 points and appears in both pairs. Repeat runs still move individual tasks, though: between its two runs, the original list changed result on 15 tasks and the compact list on 18.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption[Compact Tool List Against the Original List]{Compact Tool List Against the Original List (same model, tasks, and other harness parts). Pair 1 compares the compact list with a fresh run of the original list. Pair 2 runs the compact list first. ``Compact only'' counts tasks the compact list solves and the original list misses. $p$ is an exact two-sided McNemar test, judged at the 0.05 level, outside Table~\ref{tab:mcnemar}. The sign test that counts each task once is in the text.}
+\label{tab:trim}
+\begin{tabular}{@{}lrrrrc@{}}
+\toprule
+ & Compact only & Original only & Both & Neither & $p$ \\
+\midrule
+Pair 1 & 26 & 13 & 58 & 103 & 0.053 \\
+Pair 2 & 26 & 10 & 62 & 102 & 0.011 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The compact list also cuts context use, lowering the mean context per request by about 30\%, from about 7{,}100 to 5{,}000 tokens. The likely reason it helps is that a shorter context reduces the model's drift over long multi-turn episodes and keeps the state it needs in view, although we did not test that explanation directly. The compact list is, after all, still text in the context. Invalid tool names stay at zero for both lists.
+
+Figure~\ref{fig:ladder} places this setup on the same scale as the other conditions, with the better of the compact list's two runs as the top bar.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{ladder_n200.pdf}
+\caption[Multi-turn accuracy on 200 BFCL v4 tasks, Gemma-4-E2B-it]{Multi-turn accuracy on 200 BFCL v4 tasks, Gemma-4-E2B-it. Each bar is a separate run, not a stack of the bars below it. Bars: share of tasks fully correct; error bars: Wilson 95\% intervals. Dark green: harness control on JSON text (the first full-stack run is outlined and in bold); light green: majority vote, the compute-heavy comparison; grey: output format alone; red: forced-valid output; orange: training. Dotted line: JSON-text baseline (30.5\%). Top bar: the full stack with a compact tool list, the better of its two runs (Table~\ref{tab:trim}).}
+\label{fig:ladder}
+\end{figure}
+
+
+
+\section{Majority Vote}
+
+The compact list stays greedy. By comparison, voting over five samples on top of the state summary scores 73/200 (36.5\%), four tasks fewer than the first full-stack run, which solves 24 tasks the vote misses and misses 20 that it solves ($p=0.65$). The vote takes about $7\times$ as long to generate as the greedy full stack, from a single sampling seed. A greedy harness matches it at a fraction of the time, which matters on a local device.
+
+\section{How Sure Are We?}
+
+The compact tool list is the one change we ran twice, and its gain replicated (sign test across both pairs, $p=0.033$). We leave failure labels for it, and a direct comparison of the best setup with JSON text, to the confirmatory runs proposed in Chapter~\ref{sec:conclusion}. The other harness gaps are less firm. Each harness accuracy comes with a Wilson interval that extends about six to seven percentage points on either side (Table~\ref{tab:board}). That interval reflects the limited number of tasks and does not measure how far a repeat run moves, which the repeats below show directly. Of the eight planned comparisons (Table~\ref{tab:mcnemar}), two harness gaps fall below 0.05 on their own: the full stack against JSON text ($p=0.023$) and the minimal recipe against the native API (McNemar $p=0.033$). Neither stays below 0.05 after correcting for the eight tests. The full stack leads JSON text by 8.0 percentage points, but the harness rows cannot be put in a statistically separated order.
+
+Repeat runs of the full stack also disagree. It scored 77 of 200, then 71 of 200 and 72 of 200 in the two reruns described above. A swing of that size is as large as most gaps between harness rows, so differences based on a single run should not be used to rank conditions. Against JSON text, the first of those reruns is ahead by 5.0 percentage points, with 27 tasks solved only by that run and 17 only by JSON text ($p=0.174$).
+
+Two contrasts are firm. The best supervised fine-tune solves only 7 tasks that JSON text misses and misses 38 that JSON text solves ($p<0.001$), and that gap survives the correction. The full stack's interval (32.0--45.4\%) also does not overlap those of the best fine-tune (10.7--20.6\%) or the forced-valid output. Preference tuning (26.5\%) cannot be separated from JSON text.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption[Exact Two-Sided McNemar Tests on Per-Task Results]{Exact Two-Sided McNemar Tests on Per-Task Results (200 tasks each, the same tasks). ``A only'' and ``B only'' count tasks that one condition solves and the other misses. $p$ is uncorrected; ``Corrected'' marks whether it stays below 0.05 after correcting for these eight tests (Holm's method). Full stack: JSON text + state summary + stop on repeats + status card; minimal recipe: JSON text + stop on repeats + card. Exploratory comparisons outside this family are in Table~\ref{tab:mcnemar-x}.}
+\label{tab:mcnemar}
+\begin{tabular}{@{}llrrrc@{}}
+\toprule
+A & B & A only & B only & $p$ & Corrected \\
+\midrule
+Full stack (38.5\%) & Minimal recipe (35.5\%) & 19 & 13 & 0.38 & no \\
+Full stack & Vote of five (36.5\%) & 24 & 20 & 0.65 & no \\
+Full stack & State summary (34.0\%) & 24 & 15 & 0.20 & no \\
+Full stack & JSON text (30.5\%) & 30 & 14 & 0.023 & no \\
+Minimal recipe & JSON text & 26 & 16 & 0.16 & no \\
+Minimal recipe & Native API (27.0\%) & 37 & 20 & 0.033 & no \\
+JSON text & Native API & 22 & 15 & 0.32 & no \\
+Best SFT (15.0\%) & JSON text & 7 & 38 & $<0.001$ & yes \\
+\bottomrule
+\end{tabular}
+\end{table}

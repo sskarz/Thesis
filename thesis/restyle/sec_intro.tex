@@ -1,0 +1,35 @@
+To check a calendar or lock a car, a language model emits a \emph{tool call}, which is a function name together with its arguments. A surrounding program, the \emph{harness}, runs the call against a \emph{backend} (here a simulated vehicle or filesystem) and feeds the result back to the model (Figure~\ref{fig:vignette}). Real tasks chain several dependent calls: the model looks up a value, uses it, checks the outcome, and decides when to stop. We call this \emph{multi-turn} tool calling.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw, rounded corners=2pt, align=left, inner sep=3pt, fill=gray!5, text width=0.86\textwidth},
+  arr/.style={-{Latex}, thick}
+]
+\node[box] (user) {\textbf{User.} ``Lock the doors and start the engine.''};
+\node[box, below=0.16cm of user] (s1) {\textbf{Model} emits \texttt{lockDoors()} (as JSON text, or in a native \texttt{tool\_calls} field). \textbf{Harness} runs it on the simulated vehicle and returns \texttt{\{"lockStatus": "locked"\}}.};
+\node[box, below=0.16cm of s1] (s2) {\textbf{Model} emits \texttt{startEngine()}. \textbf{Harness} returns an error: the brake pedal must be pressed first.};
+\node[box, below=0.16cm of s2] (chk) {\textbf{Checker} compares the vehicle's \emph{final state} with a reference. Typical failure: every call was valid JSON, but the model never pressed the brake and retried, so the engine is off and the final state is wrong.};
+\draw[arr] (user) -- (s1); \draw[arr] (s1) -- (s2); \draw[arr] (s2) -- (chk);
+\end{tikzpicture}
+\caption[The multi-turn tool-calling loop studied in this thesis]{The multi-turn tool-calling loop studied in this thesis. Grading uses the final state of the simulated backend; whether the calls parse is not enough. Illustrative, not a scored task.}
+\label{fig:vignette}
+\end{figure}
+
+Running this loop locally with a small model keeps private data on the device, works offline, and costs nothing per request. The difficulty is accuracy. We study Gemma-4-E2B-it~\cite{gemma4e2b} on BFCL v4~\cite{patil2024bfcl}, served with the llama.cpp inference engine~\cite{llamacpp} on a laptop. In the model's name, ``E2B'' refers to its inference footprint of about two billion effective parameters, and ``it'' means instruction-tuned. Through the server's built-in tool-call field, which we call the native API, the model completes 27.0\% of 200 multi-turn tasks. The best setup we found, a harness combined with a compact tool list, reaches 44.0\% (88 of 200) in its better run.
+
+A natural first question is whether the model fails to \emph{write} calls or to \emph{choose} them. Chapter~\ref{sec:fail} shows that it is mostly the latter: tasks fail because a needed tool never ran or because the backend ended in the wrong state. This led us to treat the problem as one of \emph{harness optimization}. We keep the weights fixed and change the loop around the model, including how calls are parsed, what state the harness records and shows back to the model, when it ends a turn, and how the next step is framed. We then compare this kind of harness control with two other families of fixes: forcing the output to be syntactically valid, and fine-tuning the weights.
+
+\section{Contributions}
+
+This thesis makes three contributions.
+
+\begin{enumerate}
+  \item \textbf{A harness plus a compact tool list.} With the weights fixed, the program around the model records the current state, stops repeated calls, and shows a short card that advises the next move. Writing the same tool list more compactly on top of that harness helps further, and the gain held up when we repeated the comparison (Chapter~\ref{sec:helps}).
+  \item \textbf{Where the failures are.} The model mostly fails at choosing the next step: either a needed call never happens or the backend ends in the wrong state. This failure analysis is what motivated the harness. The compact list makes the prompt about 30\% shorter, which is the likely reason it helps (Chapter~\ref{sec:helps}). Forcing each call into valid syntax makes results worse (Chapter~\ref{sec:fail}).
+  \item \textbf{Training.} Fine-tunes on public data scored below the untuned model, the best at 15.0\% against 30.5\% with the same JSON-text calls. We then trained adapters on 501 tasks that a much larger teacher model wrote and solved, keeping only the answers that the benchmark's checker accepted. The adapters learned the teacher's tasks well, yet on the benchmark the best of them scored 90 and 92 of 200 against 88 and 89 for the untuned model, a difference the paired tests did not detect. The model's thinking mode mattered more than training did (Chapter~\ref{sec:train}).
+\end{enumerate}
+
+The rest of this thesis is organized as follows. Chapters~\ref{sec:related} and~\ref{sec:setup} cover the background and the experimental setup, and Chapter~\ref{sec:fail} analyzes where the model fails. Chapter~\ref{sec:helps} presents the harness, including the compact tool list, and Chapter~\ref{sec:train} covers training. Chapters~\ref{sec:discussion} and~\ref{sec:conclusion} discuss the results and conclude, and the appendices hold the details.
+

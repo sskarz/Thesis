@@ -1,0 +1,53 @@
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption[Primary Error per Failed Task]{Primary Error per Failed Task (200 tasks). Native is the native API. JSON text is calls written as JSON text. Stop = stop on repeats (gated); Ungated = stop on first repeat; Summary = state summary; Minimal = minimal recipe; Full = full stack; Vote = vote of five; CD = constrained decoding; Autom.\ = tool-name automaton; SFT = best fine-tune. Labels as defined in Chapter~\ref{sec:setup}.}
+\label{tab:failfull}
+\begin{tabular}{@{}lrrrrrrrrrrr@{}}
+\toprule
+Label & Native & JSON text & Stop & Ungated & Summary & Minimal & Full & Vote & CD & Autom. & SFT \\
+\midrule
+Empty turn & 59 & 41 & 38 & 40 & 31 & 17 & 20 & 36 & 14 & 17 & 2 \\
+Under-call & 19 & 38 & 37 & 31 & 37 & 41 & 35 & 38 & 70 & 54 & 59 \\
+State mismatch & 68 & 60 & 60 & 75 & 64 & 71 & 68 & 53 & 95 & 102 & 109 \\
+\midrule
+Failed & 146 & 139 & 135 & 146 & 132 & 129 & 123 & 127 & 179 & 173 & 170 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption[Exploratory McNemar Tests Outside the Eight-Test Correction Family]{Exploratory McNemar Tests, Outside the Eight-Test Correction Family (uncorrected $p$; columns as in Table~\ref{tab:mcnemar}).}
+\label{tab:mcnemar-x}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+A & B & A only & B only & $p$ \\
+\midrule
+State summary (34.0\%) & JSON text (30.5\%) & 20 & 13 & 0.30 \\
+Vote of five (36.5\%) & State summary & 17 & 12 & 0.46 \\
+Stop on repeats (32.5\%) & JSON text & 11 & 7 & 0.48 \\
+Minimal recipe (35.5\%) & Stop on repeats & 26 & 20 & 0.46 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Planned Comparisons}
+\label{app:stats}
+
+Eight comparisons were planned as one family. It covers the full stack and the minimal recipe against their baselines, the switch from the native API to JSON text, and the best fine-tune. Four of the eight involve the full stack, and the family was fixed after that configuration had been built. Four single-lever comparisons were left out of the family (Table~\ref{tab:mcnemar-x}): the state summary against JSON text, the vote against the state summary, stop on repeats against JSON text, and the minimal recipe against stop on repeats. For each comparison we report the raw $p$-value and whether Holm's correction~\cite{holm1979} changes the conclusion.
+
+The compact tool list is not part of this family and is judged at the 0.05 level. It was run as two pairs, the second in the opposite order. To combine the pairs, we count for each task how many of its two runs each list solved, and apply an exact two-sided sign test to the tasks where those counts differ.
+
+\section{Training History}
+\label{app:train}
+
+The rebuilt mix has 30{,}000 training and 1{,}500 validation rows, made up of 45/40/10/5\% simulated, APIGen, ToolACE, and xLAM data. Of its targets, 22\% are empty lists, all of them after a tool result, and no evaluation tool names were copied into the simulations. The DPO model used $\beta=0.2$ with LoRA. The null test scored 15 of 20 (interval 53--89\%), two below the bar of 17 of 20 (64--95\%), and on 20 tasks the two cannot be told apart. The rebuilt mix scored 2 of 20 (3--30\%), far below that bar.
+
+Dropping only the mid-dialogue empty targets from the first mix still scored 1/200, and deleting trailing empty answers at serving time scored 4/200. After the repaired mix (30/200), two further filtering variants scored 23/200 and 26/200 (Table~\ref{tab:board}), each of which changed several filters at once. The rebuilt-mix checkpoint we evaluated is the one with the best validation loss (0.030 at step 22{,}000); training was stopped at step 26{,}500 of 32{,}000.
+
+Self-distillation scored 8/20. In 6 of its 12 failures, the model said an ID or price was missing and stopped, instead of calling the tool that would have supplied it. Compared with the null-test data, look-up-type calls (identified with a name-matching heuristic) fell from 37.9\% (67/177) to 19.7\% (78/395) of calls, and stop targets rose from 23.1\% (36/156) to 33.2\% (146/440). Capping the stop share scored 14/20 but left the look-up share low (20.6\%), and restoring the look-up share (39.6\%) scored 12/20. Leak checks found no evaluation task IDs or tool names in either dataset.
+
