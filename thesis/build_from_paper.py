@@ -1417,8 +1417,10 @@ def check_output(tex):
         raise SystemExit("em dash in thesis")
     if re.search(r"\bJava(Script)?\b", tex):
         raise SystemExit("Java benchmark mention")
-    if tex.count(r"\placeholderinline{Committee member name}") != 2:
-        raise SystemExit("committee placeholders changed")
+    if re.search(r"(?m)^[^%\n]*\\placeholder(inline)?\{", tex):
+        raise SystemExit("placeholder left in thesis")
+    if "Dr. Armando Beltran, Committee Member" not in tex:
+        raise SystemExit("committee member missing")
     if "Dr. Mohammad Pourhomayoun, Committee Chair" not in tex:
         raise SystemExit("committee chair missing")
     if "Dr. Chengyu Sun, Department Chair" not in tex:
