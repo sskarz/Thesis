@@ -566,6 +566,9 @@ def edit_glossary(text):
         r"\item[Native API] Structured \texttt{tool\_calls} from the server's tool interface. Logs abbreviate this NFC.",
         "native API glossary",
     )
+    # ProQuest review (Dec 2026): every glossary entry at the body size (12 pt), one column.
+    text = must_replace(text, "\\begin{multicols}{2}\\scriptsize\n", "", "glossary 12 pt")
+    text = must_replace(text, "\n\\end{multicols}", "", "glossary one column")
     return text
 
 
@@ -1419,8 +1422,9 @@ def check_output(tex):
         raise SystemExit("Java benchmark mention")
     if re.search(r"(?m)^[^%\n]*\\placeholder(inline)?\{", tex):
         raise SystemExit("placeholder left in thesis")
-    if "Dr. Armando Beltran, Committee Member" not in tex:
-        raise SystemExit("committee member missing")
+    # ProQuest review (Dec 2026): the committee member is listed by name only.
+    if "\nDr. Armando Beltran\n" not in tex or "Beltran, Committee Member" in tex:
+        raise SystemExit("committee member missing or still titled")
     if "Dr. Mohammad Pourhomayoun, Committee Chair" not in tex:
         raise SystemExit("committee chair missing")
     if "Dr. Chengyu Sun, Department Chair" not in tex:
