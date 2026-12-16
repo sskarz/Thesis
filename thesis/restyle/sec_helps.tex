@@ -21,8 +21,9 @@ Combining all four greedy changes scores 77/200 (38.5\%, interval 32.0--45.4\%).
 
 The best setup is the full stack with its tool list written more compactly. It scored 88 of 200 (44.0\%) in its better run and 84 of 200 (42.0\%) in the other, both on the same 200 tasks; it has not yet been tested on new ones. The full stack sends every tool to the model, and its tool list is long because tools in the same group share a description that was repeated on every tool, with each schema indented. In the compact list we state each group's shared description once and print the schemas without indentation (Figure~\ref{fig:compact}). No tools are removed or retrieved, and the model, the four pieces of the full stack, and the tasks all stay the same. Like the state summary and the card, the compact list is harness-side control delivered through the model's context.
 
-\begin{figure}[H]
-\centering
+% At 12 pt (ProQuest review, Dec 2026) the two listings no longer fit on one page,
+% so this figure is set in the text and may break across pages.
+\par\medskip\begingroup\singlespacing
 \noindent\textbf{Original list.} Median opening prompt 4{,}923.5 tokens.
 \begin{lstlisting}
 [
@@ -68,9 +69,9 @@ This tool belongs to the Gorilla file system. It is a simple file system that al
 [{"name": "cat", "description": "Display the contents of a file of any extension from currrent directory.", "parameters": {"type": "object", "properties": {"file_name": {"type": "string", "description": "The name of the file from current directory to display. No path is allowed. "}}, "required": ["file_name"]}}, {"name": "cd", "description": "Change the current working directory to the specified folder.", "parameters": {"type": "object", "properties": {"folder": {"type": "string", "description": "The folder of the directory to change to. You can only change one folder level at a time. "}}, "required": ["folder"]}}]
 ...
 \end{lstlisting}
-\caption[File-system tools from the multi-turn tasks, printed both ways]{File-system tools from the multi-turn tasks, printed both ways. Both panels contain the same tools. The original list repeats the group's shared description on each tool and indents each schema. The compact list states that description once and prints the schemas without indentation. The excerpt is the first two tools of the group; an ellipsis marks the rest. The labels are the measured median lengths of the full opening prompt, 4{,}923.5 and 2{,}888 tokens, a 41\% cut.}
+\captionof{figure}[File-system tools from the multi-turn tasks, printed both ways]{File-system tools from the multi-turn tasks, printed both ways. Both panels contain the same tools. The original list repeats the group's shared description on each tool and indents each schema. The compact list states that description once and prints the schemas without indentation. The excerpt is the first two tools of the group; an ellipsis marks the rest. The labels are the measured median lengths of the full opening prompt, 4{,}923.5 and 2{,}888 tokens, a 41\% cut.}
 \label{fig:compact}
-\end{figure}
+\endgroup\par\medskip
 
 We compared the compact list with a fresh run of the original list, and then repeated the comparison in the opposite order with the compact list run first (Table~\ref{tab:trim}). Both pairs use the same model, the same 200 tasks, and the same other harness parts. The 10-task check and the token and timing counts are in Appendix~\ref{app:trim}.
 

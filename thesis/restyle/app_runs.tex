@@ -1,17 +1,22 @@
 
-\begin{table}[H]
+% At 12 pt (ProQuest review, Dec 2026) this table runs over a page, so it is a longtable.
+\begingroup\singlespacing
 \renewcommand{\arraystretch}{1.0}
-\centering
 \setlength{\tabcolsep}{3pt}
-\caption[Every Scored Condition]{Every Scored Condition (Gemma-4-E2B-it Q4\_K\_M). The ID is the internal log id. Interval: Wilson 95\%. Rows of 20 are screening checks, not 200-task accuracies. The teacher-student runs of Chapter~\ref{sec:train} are in Appendix~\ref{app:distill}.}
-\label{tab:board}\label{tab:runs}
-\scriptsize
 \setlength{\aboverulesep}{0.5pt}
 \setlength{\belowrulesep}{0.5pt}
-\begin{tabular}{@{}r>{\RaggedRight\arraybackslash}p{9.0cm}rrl@{}}
+\begin{longtable}{@{}r>{\RaggedRight\arraybackslash}p{8.0cm}rrl@{}}
+\caption[Every Scored Condition]{Every Scored Condition (Gemma-4-E2B-it Q4\_K\_M). The ID is the internal log id. Interval: Wilson 95\%. Rows of 20 are screening checks, not 200-task accuracies. The teacher-student runs of Chapter~\ref{sec:train} are in Appendix~\ref{app:distill}.}
+\label{tab:board}\label{tab:runs}\\
 \toprule
 ID & Condition & Result & Acc. & 95\% interval \\
 \midrule
+\endfirsthead
+\multicolumn{5}{@{}l}{Table~\thetable\ (continued)} \\
+\toprule
+ID & Condition & Result & Acc. & 95\% interval \\
+\midrule
+\endhead
 \multicolumn{5}{@{}l}{\emph{Multi-turn base, 200 tasks}} \\
 84 & Compact tool list on the full stack, second pair (best single run)$^{a}$ & 88/200 & 44.0\% & 37.3--50.9 \\
 83 & Compact tool list on the full stack, first pair$^{a}$ & 84/200 & 42.0\% & 35.4--48.9 \\
@@ -50,10 +55,10 @@ ID & Condition & Result & Acc. & 95\% interval \\
  & \quad Multiple (several functions; pick the right one) & 183/200 & 91.5\% & \\
  & \quad Irrelevance (no call needed) & 214/240 & 89.2\% & \\
 \bottomrule
-\end{tabular}
+\end{longtable}
 
-\parbox{\linewidth}{\RaggedRight\scriptsize $^\dagger$First-turn filters drop or require training examples where the first response is empty or under-specified; state filters drop continuations inconsistent with executed tool results. $^\ddagger$The two parallel-call categories are excluded because earlier runs on this server hit a tool-grammar bug that truncated multi-call output. $^{a}$Runs 82 and 83 are pair 1 and runs 84 and 85 are pair 2 of the compact-list comparison (Table~\ref{tab:trim}); the 10-task check before them is in the last section of this appendix.}
-\end{table}
+\noindent\parbox{\linewidth}{\RaggedRight $^\dagger$First-turn filters drop or require training examples where the first response is empty or under-specified; state filters drop continuations inconsistent with executed tool results. $^\ddagger$The two parallel-call categories are excluded because earlier runs on this server hit a tool-grammar bug that truncated multi-call output. $^{a}$Runs 82 and 83 are pair 1 and runs 84 and 85 are pair 2 of the compact-list comparison (Table~\ref{tab:trim}); the 10-task check before them is in the last section of this appendix.}
+\endgroup
 
 \begin{sloppypar}
 \section{Reproducibility}

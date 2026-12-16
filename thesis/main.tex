@@ -6,8 +6,15 @@
 \usepackage{cmap}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{lmodern}      % typewriter text (code identifiers)
 \usepackage{mathptmx}     % Times roman body text, as in the sample (Times New Roman 12 pt)
+% ProQuest review (Dec 2026): all text in one font at 12 pt. Code identifiers and listings
+% use Times too, and math = . < > come from Times instead of Computer Modern.
+\renewcommand{\ttdefault}{ptm}
+\DeclareSymbolFont{timesrm}{T1}{ptm}{m}{n}
+\DeclareMathSymbol{=}{\mathrel}{timesrm}{"3D}
+\DeclareMathSymbol{.}{\mathord}{timesrm}{"2E}
+\DeclareMathSymbol{<}{\mathrel}{timesrm}{"3C}
+\DeclareMathSymbol{>}{\mathrel}{timesrm}{"3E}
 % Sample: Letter, 1.25 in left/right, 1 in top/bottom, page number centered 0.5 in from bottom.
 \usepackage[letterpaper,left=1.25in,right=1.25in,top=1in,bottom=1in,footskip=0.5in]{geometry}
 \usepackage{setspace}
@@ -22,7 +29,7 @@
 \usetikzlibrary{arrows.meta,positioning,fit,calc}
 \usepackage{listings}
 \lstset{
-  basicstyle=\ttfamily\scriptsize,
+  basicstyle=\ttfamily,
   breaklines=true,
   breakatwhitespace=true,
   breakindent=0pt,
@@ -39,6 +46,7 @@
 \usepackage[expansion=false]{microtype}
 \usepackage{xspace}
 \usepackage{float}
+\usepackage{longtable}
 \usepackage{multicol}
 \usepackage{enumitem}
 \usepackage{ragged2e}
@@ -51,6 +59,11 @@
 % Floats single spaced (body stays double spaced); table rows padded like the sample's tables.
 \AtBeginEnvironment{figure}{\singlespacing}
 \AtBeginEnvironment{table}{\singlespacing\renewcommand{\arraystretch}{1.3}}
+% ProQuest review (Dec 2026): no text below 12 pt anywhere (tables, captions, code, notes).
+\renewcommand{\small}{\normalsize}
+\renewcommand{\footnotesize}{\normalsize}
+\renewcommand{\scriptsize}{\normalsize}
+\renewcommand{\tiny}{\normalsize}
 \usepackage{indentfirst} % sample indents the first paragraph of every chapter
 \usepackage[hidelinks]{hyperref}
 
@@ -100,7 +113,7 @@
 
 % == Captions (Cal State LA sample pages): figures below as "Figure N." (italic label) with a
 %      sentence-case caption; tables above as "Table N" on its own line, then a title-case title. ==
-\captionsetup{font={small,singlespacing},labelsep=period,justification=raggedright,singlelinecheck=true}
+\captionsetup{font={normalsize,singlespacing},labelsep=period,justification=raggedright,singlelinecheck=true}
 \captionsetup[figure]{name={Figure},labelfont=it}
 \renewcommand{\figurename}{Figure}
 \renewcommand{\tablename}{Table}
@@ -334,7 +347,7 @@ The model's failures lie mostly in choosing the next step rather than writing a 
 GLOSSARY
 \end{center}
 \tocline{Glossary}
-\begingroup\singlespacing
+\begingroup
 \setlength{\multicolsep}{0pt}
 \begin{description}[leftmargin=0pt,itemsep=0pt,parsep=0pt,topsep=0pt]
 \item[Adapter] The small set of trained LoRA weights added to the frozen model.
@@ -536,8 +549,9 @@ Combining all four greedy changes scores 77/200 (38.5\%, interval 32.0--45.4\%).
 
 The best setup is the full stack with its tool list written more compactly. It scored 88 of 200 (44.0\%) in its better run and 84 of 200 (42.0\%) in the other, both on the same 200 tasks; it has not yet been tested on new ones. The full stack sends every tool to the model, and its tool list is long because tools in the same group share a description that was repeated on every tool, with each schema indented. In the compact list we state each group's shared description once and print the schemas without indentation (Figure~\ref{fig:compact}). No tools are removed or retrieved, and the model, the four pieces of the full stack, and the tasks all stay the same. Like the state summary and the card, the compact list is harness-side control delivered through the model's context.
 
-\begin{figure}[H]
-\centering
+% At 12 pt (ProQuest review, Dec 2026) the two listings no longer fit on one page,
+% so this figure is set in the text and may break across pages.
+\par\medskip\begingroup\singlespacing
 \noindent\textbf{Original list.} Median opening prompt 4{,}923.5 tokens.
 \begin{lstlisting}
 [
@@ -583,9 +597,9 @@ This tool belongs to the Gorilla file system. It is a simple file system that al
 [{"name": "cat", "description": "Display the contents of a file of any extension from currrent directory.", "parameters": {"type": "object", "properties": {"file_name": {"type": "string", "description": "The name of the file from current directory to display. No path is allowed. "}}, "required": ["file_name"]}}, {"name": "cd", "description": "Change the current working directory to the specified folder.", "parameters": {"type": "object", "properties": {"folder": {"type": "string", "description": "The folder of the directory to change to. You can only change one folder level at a time. "}}, "required": ["folder"]}}]
 ...
 \end{lstlisting}
-\caption[File-system tools from the multi-turn tasks, printed both ways]{File-system tools from the multi-turn tasks, printed both ways. Both panels contain the same tools. The original list repeats the group's shared description on each tool and indents each schema. The compact list states that description once and prints the schemas without indentation. The excerpt is the first two tools of the group; an ellipsis marks the rest. The labels are the measured median lengths of the full opening prompt, 4{,}923.5 and 2{,}888 tokens, a 41\% cut.}
+\captionof{figure}[File-system tools from the multi-turn tasks, printed both ways]{File-system tools from the multi-turn tasks, printed both ways. Both panels contain the same tools. The original list repeats the group's shared description on each tool and indents each schema. The compact list states that description once and prints the schemas without indentation. The excerpt is the first two tools of the group; an ellipsis marks the rest. The labels are the measured median lengths of the full opening prompt, 4{,}923.5 and 2{,}888 tokens, a 41\% cut.}
 \label{fig:compact}
-\end{figure}
+\endgroup\par\medskip
 
 We compared the compact list with a fresh run of the original list, and then repeated the comparison in the opposite order with the compact list run first (Table~\ref{tab:trim}). Both pairs use the same model, the same 200 tasks, and the same other harness parts. The 10-task check and the token and timing counts are in Appendix~\ref{app:trim}.
 
@@ -772,16 +786,16 @@ Finally, two smaller directions remain open. \emph{Retrieval-augmented tool sele
 \begin{table}[H]
 \centering
 \footnotesize
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{2pt}
 \caption[Primary Error per Failed Task]{Primary Error per Failed Task (200 tasks). Native is the native API. JSON text is calls written as JSON text. Stop = stop on repeats (gated); Ungated = stop on first repeat; Summary = state summary; Minimal = minimal recipe; Full = full stack; Vote = vote of five; CD = constrained decoding; Autom.\ = tool-name automaton; SFT = best fine-tune. Labels as defined in Chapter~\ref{sec:setup}.}
 \label{tab:failfull}
 \begin{tabular}{@{}lrrrrrrrrrrr@{}}
 \toprule
-Label & Native & JSON text & Stop & Ungated & Summary & Minimal & Full & Vote & CD & Autom. & SFT \\
+Label & Native & \begin{tabular}[b]{@{}r@{}}JSON\\text\end{tabular} & Stop & Ungated & Summary & Minimal & Full & Vote & CD & Autom. & SFT \\
 \midrule
 Empty turn & 59 & 41 & 38 & 40 & 31 & 17 & 20 & 36 & 14 & 17 & 2 \\
 Under-call & 19 & 38 & 37 & 31 & 37 & 41 & 35 & 38 & 70 & 54 & 59 \\
-State mismatch & 68 & 60 & 60 & 75 & 64 & 71 & 68 & 53 & 95 & 102 & 109 \\
+\begin{tabular}[t]{@{}l@{}}State\\mismatch\end{tabular} & 68 & 60 & 60 & 75 & 64 & 71 & 68 & 53 & 95 & 102 & 109 \\
 \midrule
 Failed & 146 & 139 & 135 & 146 & 132 & 129 & 123 & 127 & 179 & 173 & 170 \\
 \bottomrule
@@ -824,19 +838,24 @@ Self-distillation scored 8/20. In 6 of its 12 failures, the model said an ID or 
 \chapter{Full Scoreboard and Reproducibility}
 \label{app:runs}
 
-\begin{table}[H]
+% At 12 pt (ProQuest review, Dec 2026) this table runs over a page, so it is a longtable.
+\begingroup\singlespacing
 \renewcommand{\arraystretch}{1.0}
-\centering
 \setlength{\tabcolsep}{3pt}
-\caption[Every Scored Condition]{Every Scored Condition (Gemma-4-E2B-it Q4\_K\_M). The ID is the internal log id. Interval: Wilson 95\%. Rows of 20 are screening checks, not 200-task accuracies. The teacher-student runs of Chapter~\ref{sec:train} are in Appendix~\ref{app:distill}.}
-\label{tab:board}\label{tab:runs}
-\scriptsize
 \setlength{\aboverulesep}{0.5pt}
 \setlength{\belowrulesep}{0.5pt}
-\begin{tabular}{@{}r>{\RaggedRight\arraybackslash}p{9.0cm}rrl@{}}
+\begin{longtable}{@{}r>{\RaggedRight\arraybackslash}p{8.0cm}rrl@{}}
+\caption[Every Scored Condition]{Every Scored Condition (Gemma-4-E2B-it Q4\_K\_M). The ID is the internal log id. Interval: Wilson 95\%. Rows of 20 are screening checks, not 200-task accuracies. The teacher-student runs of Chapter~\ref{sec:train} are in Appendix~\ref{app:distill}.}
+\label{tab:board}\label{tab:runs}\\
 \toprule
 ID & Condition & Result & Acc. & 95\% interval \\
 \midrule
+\endfirsthead
+\multicolumn{5}{@{}l}{Table~\thetable\ (continued)} \\
+\toprule
+ID & Condition & Result & Acc. & 95\% interval \\
+\midrule
+\endhead
 \multicolumn{5}{@{}l}{\emph{Multi-turn base, 200 tasks}} \\
 84 & Compact tool list on the full stack, second pair (best single run)$^{a}$ & 88/200 & 44.0\% & 37.3--50.9 \\
 83 & Compact tool list on the full stack, first pair$^{a}$ & 84/200 & 42.0\% & 35.4--48.9 \\
@@ -875,10 +894,10 @@ ID & Condition & Result & Acc. & 95\% interval \\
  & \quad Multiple (several functions; pick the right one) & 183/200 & 91.5\% & \\
  & \quad Irrelevance (no call needed) & 214/240 & 89.2\% & \\
 \bottomrule
-\end{tabular}
+\end{longtable}
 
-\parbox{\linewidth}{\RaggedRight\scriptsize $^\dagger$First-turn filters drop or require training examples where the first response is empty or under-specified; state filters drop continuations inconsistent with executed tool results. $^\ddagger$The two parallel-call categories are excluded because earlier runs on this server hit a tool-grammar bug that truncated multi-call output. $^{a}$Runs 82 and 83 are pair 1 and runs 84 and 85 are pair 2 of the compact-list comparison (Table~\ref{tab:trim}); the 10-task check before them is in the last section of this appendix.}
-\end{table}
+\noindent\parbox{\linewidth}{\RaggedRight $^\dagger$First-turn filters drop or require training examples where the first response is empty or under-specified; state filters drop continuations inconsistent with executed tool results. $^\ddagger$The two parallel-call categories are excluded because earlier runs on this server hit a tool-grammar bug that truncated multi-call output. $^{a}$Runs 82 and 83 are pair 1 and runs 84 and 85 are pair 2 of the compact-list comparison (Table~\ref{tab:trim}); the 10-task check before them is in the last section of this appendix.}
+\endgroup
 
 \begin{sloppypar}
 \section{Reproducibility}
@@ -965,6 +984,7 @@ Table~\ref{tab:distill-runs} lists every 200-task run of this effort. All used t
 \footnotesize
 \caption[The 200-Task Runs of Trained and Untuned Models]{The 200-Task Runs of Trained and Untuned Models (best harness; scores are tasks solved of 200; ``registered'' runs follow a plan written before any trained model was scored, ``exploratory'' runs were chosen after the registered result).}
 \label{tab:distill-runs}
+\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}llll r@{}}
 \toprule
 Group & Model & Thinking mode & Status & Score \\

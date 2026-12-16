@@ -2,16 +2,16 @@
 \begin{table}[H]
 \centering
 \footnotesize
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{2pt}
 \caption[Primary Error per Failed Task]{Primary Error per Failed Task (200 tasks). Native is the native API. JSON text is calls written as JSON text. Stop = stop on repeats (gated); Ungated = stop on first repeat; Summary = state summary; Minimal = minimal recipe; Full = full stack; Vote = vote of five; CD = constrained decoding; Autom.\ = tool-name automaton; SFT = best fine-tune. Labels as defined in Chapter~\ref{sec:setup}.}
 \label{tab:failfull}
 \begin{tabular}{@{}lrrrrrrrrrrr@{}}
 \toprule
-Label & Native & JSON text & Stop & Ungated & Summary & Minimal & Full & Vote & CD & Autom. & SFT \\
+Label & Native & \begin{tabular}[b]{@{}r@{}}JSON\\text\end{tabular} & Stop & Ungated & Summary & Minimal & Full & Vote & CD & Autom. & SFT \\
 \midrule
 Empty turn & 59 & 41 & 38 & 40 & 31 & 17 & 20 & 36 & 14 & 17 & 2 \\
 Under-call & 19 & 38 & 37 & 31 & 37 & 41 & 35 & 38 & 70 & 54 & 59 \\
-State mismatch & 68 & 60 & 60 & 75 & 64 & 71 & 68 & 53 & 95 & 102 & 109 \\
+\begin{tabular}[t]{@{}l@{}}State\\mismatch\end{tabular} & 68 & 60 & 60 & 75 & 64 & 71 & 68 & 53 & 95 & 102 & 109 \\
 \midrule
 Failed & 146 & 139 & 135 & 146 & 132 & 129 & 123 & 127 & 179 & 173 & 170 \\
 \bottomrule
