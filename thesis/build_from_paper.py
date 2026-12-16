@@ -1507,7 +1507,8 @@ def check_output(tex):
         raise SystemExit("McNemar not named next to p=0.033")
     if "Fig.~\\ref" in tex or re.search(r"\bFig\. \d", tex):
         raise SystemExit("figure cross-reference still abbreviated as Fig.")
-    if tex.count(r"\caption[") != len(TABLE_TITLES) + len(FIGURE_TITLES):
+    n_captions = tex.count(r"\caption[") + tex.count(r"\captionof{figure}[")
+    if n_captions != len(TABLE_TITLES) + len(FIGURE_TITLES):
         raise SystemExit("every table and figure needs a list-of title")
 
 

@@ -6,8 +6,15 @@
 \usepackage{cmap}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{lmodern}      % typewriter text (code identifiers)
 \usepackage{mathptmx}     % Times roman body text, as in the sample (Times New Roman 12 pt)
+% ProQuest review (Dec 2026): all text in one font at 12 pt. Code identifiers and listings
+% use Times too, and math = . < > come from Times instead of Computer Modern.
+\renewcommand{\ttdefault}{ptm}
+\DeclareSymbolFont{timesrm}{T1}{ptm}{m}{n}
+\DeclareMathSymbol{=}{\mathrel}{timesrm}{"3D}
+\DeclareMathSymbol{.}{\mathord}{timesrm}{"2E}
+\DeclareMathSymbol{<}{\mathrel}{timesrm}{"3C}
+\DeclareMathSymbol{>}{\mathrel}{timesrm}{"3E}
 % Sample: Letter, 1.25 in left/right, 1 in top/bottom, page number centered 0.5 in from bottom.
 \usepackage[letterpaper,left=1.25in,right=1.25in,top=1in,bottom=1in,footskip=0.5in]{geometry}
 \usepackage{setspace}
@@ -22,7 +29,7 @@
 \usetikzlibrary{arrows.meta,positioning,fit,calc}
 \usepackage{listings}
 \lstset{
-  basicstyle=\ttfamily\scriptsize,
+  basicstyle=\ttfamily,
   breaklines=true,
   breakatwhitespace=true,
   breakindent=0pt,
@@ -39,6 +46,7 @@
 \usepackage[expansion=false]{microtype}
 \usepackage{xspace}
 \usepackage{float}
+\usepackage{longtable}
 \usepackage{multicol}
 \usepackage{enumitem}
 \usepackage{ragged2e}
@@ -51,6 +59,11 @@
 % Floats single spaced (body stays double spaced); table rows padded like the sample's tables.
 \AtBeginEnvironment{figure}{\singlespacing}
 \AtBeginEnvironment{table}{\singlespacing\renewcommand{\arraystretch}{1.3}}
+% ProQuest review (Dec 2026): no text below 12 pt anywhere (tables, captions, code, notes).
+\renewcommand{\small}{\normalsize}
+\renewcommand{\footnotesize}{\normalsize}
+\renewcommand{\scriptsize}{\normalsize}
+\renewcommand{\tiny}{\normalsize}
 \usepackage{indentfirst} % sample indents the first paragraph of every chapter
 \usepackage[hidelinks]{hyperref}
 
@@ -100,7 +113,7 @@
 
 % == Captions (Cal State LA sample pages): figures below as "Figure N." (italic label) with a
 %      sentence-case caption; tables above as "Table N" on its own line, then a title-case title. ==
-\captionsetup{font={small,singlespacing},labelsep=period,justification=raggedright,singlelinecheck=true}
+\captionsetup{font={normalsize,singlespacing},labelsep=period,justification=raggedright,singlelinecheck=true}
 \captionsetup[figure]{name={Figure},labelfont=it}
 \renewcommand{\figurename}{Figure}
 \renewcommand{\tablename}{Table}
@@ -329,7 +342,7 @@ Sanskar Thapa\par}
 GLOSSARY
 \end{center}
 \tocline{Glossary}
-\begingroup\singlespacing
+\begingroup
 %%glossary%%
 \endgroup
 \clearpage
